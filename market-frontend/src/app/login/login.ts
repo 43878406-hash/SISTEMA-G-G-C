@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { LoginDto } from '../shared/dto/loginDto';
 import { AuthResponse } from '../shared/models/AuthResponse';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-login',
@@ -35,7 +36,7 @@ export class Login {
       },
       error: (err) => {
         console.error('Login fallido', err);
-        alert('Usuario o contraseña incorrectos');
+        Swal.fire('Error', err.error?.message || 'Usuario o contraseña incorrectos', 'error');
       }
     });
   }

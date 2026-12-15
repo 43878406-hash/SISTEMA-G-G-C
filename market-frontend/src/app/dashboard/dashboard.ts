@@ -65,7 +65,7 @@ export class Dashboard implements OnInit {
           Swal.fire('OK', 'Puesto creado', 'success');
         }),
         catchError(err => {
-          Swal.fire('Error', err.error || 'Error al crear', 'error');
+          Swal.fire('Error', err.error?.message || err.error || 'Error al crear', 'error');
           return of(null);
         })
       ).subscribe();
@@ -94,7 +94,7 @@ export class Dashboard implements OnInit {
           Swal.fire('OK', 'Puesto actualizado', 'success');
         }),
         catchError(err => {
-          Swal.fire('Error', err.error || 'Error al actualizar', 'error');
+          Swal.fire('Error', err.error?.message || err.error || 'Error al actualizar', 'error');
           return of(null);
         })
       ).subscribe();
@@ -118,7 +118,7 @@ export class Dashboard implements OnInit {
           Swal.fire('Eliminado', 'Puesto eliminado', 'success');
         }),
         catchError(err => {
-          Swal.fire('Error', err.error || 'No se pudo eliminar', 'error');
+          Swal.fire('Error', err.error?.message || err.error || 'No se pudo eliminar', 'error');
           return of(null);
         })
       ).subscribe();

@@ -29,7 +29,7 @@ public class StallController {
 
     @PutMapping("/{id}")
     public ResponseEntity<?> edit(@PathVariable Long id, @RequestBody @Valid StallRequestDTO stallRequestDTO) {
-        return ResponseEntity.status(201).body(stallService.update(id, stallRequestDTO));
+        return ResponseEntity.ok(stallService.update(id, stallRequestDTO));
     }
 
     @DeleteMapping("/{id}")
