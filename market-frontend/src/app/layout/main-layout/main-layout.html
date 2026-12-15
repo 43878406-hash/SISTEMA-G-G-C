@@ -3,7 +3,7 @@
 <header class="ml-header">
   <div class="ml-header__inner">
     <a class="ml-brand" routerLink="/dashboard" aria-label="MARKET Cibertec, ir al dashboard">
-      <img class="ml-brand__mark" src="brand-mark.svg" alt="" width="36" height="36">
+      <img class="ml-brand__mark" src="brand-mark.svg" alt="" width="44" height="44">
       <span class="ml-brand__word">
         <span class="ml-brand__name">MARKET</span>
         <span class="ml-brand__sub">Cibertec</span>
@@ -22,6 +22,10 @@
       <a class="ml-nav__link" routerLink="/traspasos" routerLinkActive="is-active" #navTraspasos="routerLinkActive"
         [routerLinkActiveOptions]="{ exact: true }" [attr.aria-current]="navTraspasos.isActive ? 'page' : null">
         Traspasos
+      </a>
+      <a class="ml-nav__link" routerLink="/duenos" routerLinkActive="is-active" #navDuenos="routerLinkActive"
+        [routerLinkActiveOptions]="{ exact: true }" [attr.aria-current]="navDuenos.isActive ? 'page' : null">
+        Dueños
       </a>
     </nav>
 

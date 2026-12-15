@@ -1,0 +1,73 @@
+<div class="mk-page">
+
+  <header class="mk-page-header">
+    <div class="mk-page-header__text">
+      <h1 class="mk-page-title">Dueños actuales</h1>
+      <p class="mk-page-subtitle">Dueño vigente de cada puesto traspasado.</p>
+    </div>
+  </header>
+
+  @let duenos = duenos$ | async;
+
+  <section class="mk-panel du-panel" aria-labelledby="duenos-title">
+    <div class="mk-panel__header">
+      <h2 id="duenos-title" class="mk-panel__title">Dueños por traspaso</h2>
+      @if (duenos) {
+      <span class="mk-badge mk-badge--plain">
+        <span class="mk-visually-hidden">puestos con dueño por traspaso:</span>{{ duenos.length }}
+      </span>
+      }
+    </div>
+
+    <div class="mk-panel__body mk-panel__body--flush">
+
+      @if (duenos === null) {
+      <div class="du-loading" role="status" aria-label="Cargando dueños actuales">
+        <span class="mk-visually-hidden">Cargando dueños actuales…</span>
+        <div class="mk-skeleton du-skel"></div>
+        <div class="mk-skeleton du-skel"></div>
+        <div class="mk-skeleton du-skel"></div>
+      </div>
+      }
+
+      @else {
+
+      @if (duenos.length === 0) {
+      <div class="mk-empty">
+        <p class="mk-empty__title">Sin traspasos registrados</p>
+        <p class="mk-empty__text">Cuando se registre un traspaso, aquí aparecerá el dueño actual de cada puesto.</p>
+      </div>
+      }
+
+      @else {
+      <div class="mk-table-wrap">
+        <table class="mk-table mk-table--stack">
+          <caption class="mk-visually-hidden">Dueños actuales por traspaso</caption>
+          <thead>
+            <tr>
+              <th scope="col">Puesto</th>
+              <th scope="col">Dueño actual</th>
+              <th scope="col">DNI</th>
+              <th scope="col">Último traspaso</th>
+              <th scope="col" class="mk-num">Monto del último traspaso</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of duenos; track t.stallId) {
+            <tr>
+              <td data-label="Puesto" class="mk-table__primary">{{ t.stallName || ('Puesto ' + t.stallId) }}</td>
+              <td data-label="Dueño actual">{{ t.ownerName || '-' }}</td>
+              <td data-label="DNI" class="mk-table__muted">{{ t.ownerDni || '-' }}</td>
+              <td data-label="Último traspaso">{{ t.date | date:'dd/MM/yyyy' }}</td>
+              <td data-label="Monto del último traspaso" class="mk-num du-amount">S/ {{ t.amount | number:'1.2-2' }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+      }
+    </div>
+  </section>
+
+</div>

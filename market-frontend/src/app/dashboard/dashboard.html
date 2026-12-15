@@ -19,7 +19,7 @@
 
     <article class="db-kpi">
       <span class="db-kpi__icon db-kpi__icon--success">
-        <i class="bi bi-cash-stack" aria-hidden="true"></i>
+        <img src="assets/icons/recaudado.svg" alt="" width="40" height="40">
       </span>
       <div class="db-kpi__text">
         <p class="db-kpi__label">Total recaudado</p>
@@ -27,19 +27,20 @@
       </div>
     </article>
 
-    <article class="db-kpi">
+    <a class="db-kpi db-kpi--link" routerLink="/morosos" aria-label="Ver puestos con deuda pendiente">
       <span class="db-kpi__icon db-kpi__icon--danger">
-        <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+        <img src="assets/icons/deuda.svg" alt="" width="40" height="40">
       </span>
       <div class="db-kpi__text">
         <p class="db-kpi__label">Deuda pendiente</p>
         <p class="db-kpi__value db-kpi__value--danger">S/ {{ stats.pendingDebt | number:'1.2-2' }}</p>
       </div>
-    </article>
+      <span class="db-kpi__chevron" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
+    </a>
 
     <article class="db-kpi">
       <span class="db-kpi__icon db-kpi__icon--info">
-        <i class="bi bi-bank" aria-hidden="true"></i>
+        <img src="assets/icons/saldo.svg" alt="" width="40" height="40">
       </span>
       <div class="db-kpi__text">
         <p class="db-kpi__label">Saldo total</p>
@@ -49,7 +50,7 @@
 
     <article class="db-kpi">
       <span class="db-kpi__icon db-kpi__icon--accent">
-        <i class="bi bi-shop" aria-hidden="true"></i>
+        <img src="assets/icons/puesto.svg" alt="" width="40" height="40">
       </span>
       <div class="db-kpi__text">
         <p class="db-kpi__label">Puestos totales</p>
@@ -59,7 +60,7 @@
 
     <article class="db-kpi">
       <span class="db-kpi__icon db-kpi__icon--success">
-        <i class="bi bi-check-circle" aria-hidden="true"></i>
+        <img src="assets/icons/al-dia.svg" alt="" width="40" height="40">
       </span>
       <div class="db-kpi__text">
         <p class="db-kpi__label">Al día</p>
@@ -67,15 +68,16 @@
       </div>
     </article>
 
-    <article class="db-kpi">
+    <a class="db-kpi db-kpi--link" routerLink="/morosos" aria-label="Ver puestos morosos">
       <span class="db-kpi__icon db-kpi__icon--warning">
-        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <img src="assets/icons/moroso.svg" alt="" width="40" height="40">
       </span>
       <div class="db-kpi__text">
         <p class="db-kpi__label">Morosos</p>
         <p class="db-kpi__value db-kpi__value--warning">{{ stats.stallsDelinquent }}</p>
       </div>
-    </article>
+      <span class="db-kpi__chevron" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
+    </a>
 
   </section>
   }

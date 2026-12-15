@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+.du-panel {
+  overflow: hidden;
+}
+
+.du-loading {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.du-skel {
+  height: 2.75rem;
+}
+
+.du-amount {
+  color: var(--mk-navy-900);
+  font-weight: 600;
+}

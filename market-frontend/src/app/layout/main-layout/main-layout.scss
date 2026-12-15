@@ -36,8 +36,8 @@
 
 .ml-brand__mark {
   flex: 0 0 auto;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
 }
 
 .ml-brand__word {
@@ -49,7 +49,7 @@
 
 .ml-brand__name {
   font-family: var(--mk-font-display);
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   font-weight: 700;
   letter-spacing: 0.01em;
   color: var(--mk-navy-900);
@@ -57,7 +57,7 @@
 
 .ml-brand__sub {
   margin-top: 0.1875rem;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--mk-text-muted);
 }
@@ -149,8 +149,8 @@
   }
 
   .ml-brand__mark {
-    width: 2rem;
-    height: 2rem;
+    width: 2.25rem;
+    height: 2.25rem;
   }
 
   .ml-account {
