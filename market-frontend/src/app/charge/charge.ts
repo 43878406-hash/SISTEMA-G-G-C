@@ -39,14 +39,22 @@ export class Charge implements OnInit {
         `<label class="swal-label" for="name">Nombre</label>
        <input id="name" class="swal2-input" placeholder="Nombre" autocomplete="off">
        <label class="swal-label" for="description">Descripción</label>
-       <input id="description" class="swal2-input" placeholder="Descripción" autocomplete="off">`,
+       <input id="description" class="swal2-input" placeholder="Descripción" autocomplete="off">
+       <label class="swal-label" for="amount">Monto (S/)</label>
+       <input id="amount" type="number" class="swal2-input" placeholder="Monto (S/)" min="0" step="0.01">`,
       showCancelButton: true,
       confirmButtonText: 'Guardar',
       preConfirm: () => {
         const name = (document.getElementById('name') as HTMLInputElement).value;
         const description = (document.getElementById('description') as HTMLInputElement).value;
+        const amount = Number((document.getElementById('amount') as HTMLInputElement).value);
 
-        return { name, description };
+        if (Number.isNaN(amount) || amount < 0) {
+          swal.showValidationMessage('Ingrese un monto válido mayor o igual a 0');
+          return;
+        }
+
+        return { name, description, amount };
       }
     }).then(result => {
       if (result.isConfirmed) {
@@ -71,14 +79,22 @@ export class Charge implements OnInit {
         `<label class="swal-label" for="name">Nombre</label>
        <input id="name" class="swal2-input" value="${c.name}" autocomplete="off">
        <label class="swal-label" for="description">Descripción</label>
-       <input id="description" class="swal2-input" value="${c.description}" autocomplete="off">`,
+       <input id="description" class="swal2-input" value="${c.description}" autocomplete="off">
+       <label class="swal-label" for="amount">Monto (S/)</label>
+       <input id="amount" type="number" class="swal2-input" value="${c.amount ?? ''}" placeholder="Monto (S/)" min="0" step="0.01">`,
       showCancelButton: true,
       confirmButtonText: 'Actualizar',
       preConfirm: () => {
         const name = (document.getElementById('name') as HTMLInputElement).value;
         const description = (document.getElementById('description') as HTMLInputElement).value;
+        const amount = Number((document.getElementById('amount') as HTMLInputElement).value);
 
-        return { name, description };
+        if (Number.isNaN(amount) || amount < 0) {
+          swal.showValidationMessage('Ingrese un monto válido mayor o igual a 0');
+          return;
+        }
+
+        return { name, description, amount };
       }
     }).then(result => {
       if (result.isConfirmed) {

@@ -59,6 +59,7 @@
             <tr>
               <th scope="col">Nombre</th>
               <th scope="col">Descripción</th>
+              <th scope="col" class="mk-num">Tarifa</th>
               <th scope="col" class="cg-actions-head">Acciones</th>
             </tr>
           </thead>
@@ -67,6 +68,13 @@
             <tr>
               <td data-label="Nombre" class="mk-table__primary">{{ c.name }}</td>
               <td data-label="Descripción">{{ c.description }}</td>
+              <td data-label="Tarifa" class="mk-num cg-amount">
+                @if (c.amount != null) {
+                S/ {{ c.amount | number:'1.2-2' }}
+                } @else {
+                <span class="mk-table__muted">—</span>
+                }
+              </td>
               <td data-label="Acciones">
                 <span class="cg-actions">
                   <button class="mk-icon-btn" type="button" (click)="editCharge(c)" aria-label="Editar cargo {{ c.name }}">

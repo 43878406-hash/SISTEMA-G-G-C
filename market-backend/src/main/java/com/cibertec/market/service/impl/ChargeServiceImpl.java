@@ -33,6 +33,7 @@ public class ChargeServiceImpl implements ChargeService {
         Charge charge = Charge.builder()
                 .name(chargeRequestDTO.getName())
                 .description(chargeRequestDTO.getDescription())
+                .amount(chargeRequestDTO.getAmount())
                 .build();
         return convertToResponseDTO(chargeRepository.save(charge));
     }
@@ -48,6 +49,7 @@ public class ChargeServiceImpl implements ChargeService {
                 .id(id)
                 .name(chargeRequestDTO.getName())
                 .description(chargeRequestDTO.getDescription())
+                .amount(chargeRequestDTO.getAmount())
                 .build();
         return convertToResponseDTO(chargeRepository.save(charge));
     }
@@ -73,6 +75,7 @@ public class ChargeServiceImpl implements ChargeService {
                 .id(charge.getId())
                 .name(charge.getName())
                 .description(charge.getDescription())
+                .amount(charge.getAmount())
                 .build();
     }
 }

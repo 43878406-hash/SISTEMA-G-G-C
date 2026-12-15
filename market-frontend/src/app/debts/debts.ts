@@ -181,6 +181,16 @@ export class Debts implements OnInit {
         confirmButtonText: 'Registrar',
         showCancelButton: true,
         focusConfirm: false,
+        didOpen: () => {
+          const select = document.getElementById('charge') as HTMLSelectElement | null;
+          const amountInput = document.getElementById('amount') as HTMLInputElement | null;
+          select?.addEventListener('change', () => {
+            const cargo = charges.find((c: any) => String(c.id) === select.value);
+            if (amountInput && cargo && cargo.amount != null) {
+              amountInput.value = String(cargo.amount);
+            }
+          });
+        },
 
         preConfirm: () => {
           const chargeId = (document.getElementById('charge') as HTMLSelectElement).value;
