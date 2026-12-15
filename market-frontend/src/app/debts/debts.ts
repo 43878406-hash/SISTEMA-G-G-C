@@ -114,6 +114,30 @@ export class Debts implements OnInit {
     });
   }
 
+  payAllDebts() {
+    Swal.fire({
+      title: '¿Pagar todas las deudas?',
+      text: 'Se pagarán todas las deudas pendientes del puesto usando el saldo de la cuenta.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, pagar todo',
+      cancelButtonText: 'Cancelar'
+    }).then(result => {
+      if (!result.isConfirmed) return;
+
+      this.paymentService.payAllByStall(this.stallId).subscribe({
+        next: () => {
+          Swal.fire('Pagado', 'Todas las deudas pendientes fueron pagadas', 'success');
+          this.reload();
+        },
+        error: (err: any) => {
+          const message = err.error?.message || err.error || 'No se pudo realizar el pago';
+          Swal.fire('Error', message, 'error');
+        }
+      });
+    });
+  }
+
   createDebt() {
     const currentYear = new Date().getFullYear();
     this.chargeService.getAll().pipe(take(1)).subscribe(charges => {

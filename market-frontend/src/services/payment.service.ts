@@ -18,4 +18,8 @@ export class PaymentService {
       })
     );
   }
+
+  payAllByStall(stallId: number): Observable<any[]> {
+    return this.http.post<any[]>(`${this.API_URL}/por-puesto/${stallId}`, {});
+  }
 }
