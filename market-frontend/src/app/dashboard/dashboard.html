@@ -1,7 +1,63 @@
 <div class="container mt-4">
 
+  <h2 class="mb-3">Dashboard</h2>
+
+  @let stats = stats$ | async;
+  @if (stats) {
+  <div class="row g-3 mb-4">
+    <div class="col-md-4 col-lg-2">
+      <div class="card shadow-sm h-100 border-success">
+        <div class="card-body">
+          <div class="text-muted small">Total recaudado</div>
+          <div class="fs-5 fw-bold text-success">S/ {{ stats.totalCollected | number:'1.2-2' }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+      <div class="card shadow-sm h-100 border-danger">
+        <div class="card-body">
+          <div class="text-muted small">Deuda pendiente</div>
+          <div class="fs-5 fw-bold text-danger">S/ {{ stats.pendingDebt | number:'1.2-2' }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+      <div class="card shadow-sm h-100 border-primary">
+        <div class="card-body">
+          <div class="text-muted small">Saldo total</div>
+          <div class="fs-5 fw-bold text-primary">S/ {{ stats.totalBalance | number:'1.2-2' }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <div class="text-muted small">Puestos totales</div>
+          <div class="fs-5 fw-bold">{{ stats.totalStalls }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+      <div class="card shadow-sm h-100 border-success">
+        <div class="card-body">
+          <div class="text-muted small">Al día</div>
+          <div class="fs-5 fw-bold text-success">{{ stats.stallsUpToDate }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+      <div class="card shadow-sm h-100 border-warning">
+        <div class="card-body">
+          <div class="text-muted small">Morosos</div>
+          <div class="fs-5 fw-bold text-warning">{{ stats.stallsDelinquent }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Puestos</h2>
+    <h3 class="mb-0">Puestos</h3>
 
     <button class="btn btn-success" (click)="createPuesto()">
       + Nuevo puesto

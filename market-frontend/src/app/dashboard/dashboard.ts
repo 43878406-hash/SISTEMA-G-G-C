@@ -5,6 +5,7 @@ import { PuestoDto } from '../shared/models/PuestoDto';
 import { Router, RouterModule } from '@angular/router';
 import Swal from 'sweetalert2';
 import { CommonModule } from '@angular/common';
+import { DashboardService, DashboardStats } from '../../services/dashboard.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -16,20 +17,30 @@ import { CommonModule } from '@angular/common';
 export class Dashboard implements OnInit {
 
   private stallService = inject(StallService);
+  private dashboardService = inject(DashboardService);
   private router = inject(Router);
 
   private refresh$ = new BehaviorSubject<void>(undefined);
 
   puestos$!: Observable<PuestoDto[]>;
+  stats$!: Observable<DashboardStats | null>;
 
   ngOnInit(): void {
     this.loadPuestos();
+    this.loadStats();
   }
 
   loadPuestos() {
     this.puestos$ = this.refresh$.pipe(
       switchMap(() => this.stallService.getAll()),
       catchError(() => of([]))
+    );
+  }
+
+  loadStats() {
+    this.stats$ = this.refresh$.pipe(
+      switchMap(() => this.dashboardService.getStats()),
+      catchError(() => of(null))
     );
   }
 
