@@ -1,59 +1,87 @@
-﻿<div class="container mt-4">
+﻿<div class="mk-page">
 
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Traspasos</h2>
-
-    <button class="btn btn-success" (click)="createTransfer()">
-      + Nuevo traspaso
-    </button>
-  </div>
+  <header class="mk-page-header">
+    <div class="mk-page-header__text">
+      <h1 class="mk-page-title">Traspasos</h1>
+      <p class="mk-page-subtitle">Historial de traspasos de puestos.</p>
+    </div>
+    <div class="mk-toolbar mk-toolbar--end">
+      <button class="mk-btn mk-btn--primary" type="button" (click)="createTransfer()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Nuevo traspaso
+      </button>
+    </div>
+  </header>
 
   @let transfers = transfers$ | async;
 
-  @if (!transfers) {
-  <div class="text-center">
-    <div class="spinner-border"></div>
-  </div>
-  }
+  <section class="mk-panel tr-panel" aria-labelledby="traspasos-title">
+    <div class="mk-panel__header">
+      <h2 id="traspasos-title" class="mk-panel__title">Historial</h2>
+      @if (transfers) {
+      <span class="mk-badge mk-badge--plain">
+        <span class="mk-visually-hidden">traspasos registrados:</span>{{ transfers.length }}
+      </span>
+      }
+    </div>
 
-  @else {
+    <div class="mk-panel__body mk-panel__body--flush">
 
-  @if (transfers.length === 0) {
-  <div class="alert alert-info">
-    No hay traspasos registrados
-  </div>
-  }
+      @if (!transfers) {
+      <div class="tr-loading" role="status" aria-label="Cargando traspasos">
+        <span class="mk-visually-hidden">Cargando traspasos…</span>
+        <div class="mk-skeleton tr-skel"></div>
+        <div class="mk-skeleton tr-skel"></div>
+        <div class="mk-skeleton tr-skel"></div>
+      </div>
+      }
 
-  @else {
+      @else {
 
-  <div class="table-responsive shadow-sm">
-    <table class="table table-striped align-middle mb-0">
-      <thead class="table-light">
-        <tr>
-          <th>#</th>
-          <th>Puesto</th>
-          <th>Nuevo dueño</th>
-          <th>DNI</th>
-          <th>Monto (S/)</th>
-          <th>Fecha</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (t of transfers; track t.id) {
-        <tr>
-          <td>{{ t.id }}</td>
-          <td>{{ t.stallName || ('Puesto ' + t.stallId) }}</td>
-          <td>{{ t.ownerName || '-' }}</td>
-          <td>{{ t.ownerDni || '-' }}</td>
-          <td>{{ t.amount | number:'1.2-2' }}</td>
-          <td>{{ t.date | date:'dd/MM/yyyy' }}</td>
-        </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+      @if (transfers.length === 0) {
+      <div class="mk-empty">
+        <p class="mk-empty__title">Sin traspasos registrados</p>
+        <p class="mk-empty__text">No hay traspasos registrados</p>
+        <div class="mk-empty__actions">
+          <button class="mk-btn mk-btn--primary" type="button" (click)="createTransfer()">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            Nuevo traspaso
+          </button>
+        </div>
+      </div>
+      }
 
-  }
+      @else {
+      <div class="mk-table-wrap">
+        <table class="mk-table mk-table--stack">
+          <caption class="mk-visually-hidden">Historial de traspasos</caption>
+          <thead>
+            <tr>
+              <th scope="col">N.º</th>
+              <th scope="col">Puesto</th>
+              <th scope="col">Nuevo dueño</th>
+              <th scope="col">DNI</th>
+              <th scope="col" class="mk-num">Monto</th>
+              <th scope="col">Fecha</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of transfers; track t.id) {
+            <tr>
+              <td data-label="N.º" class="mk-table__muted">{{ t.id }}</td>
+              <td data-label="Puesto" class="mk-table__primary">{{ t.stallName || ('Puesto ' + t.stallId) }}</td>
+              <td data-label="Nuevo dueño">{{ t.ownerName || '-' }}</td>
+              <td data-label="DNI" class="mk-table__muted">{{ t.ownerDni || '-' }}</td>
+              <td data-label="Monto" class="mk-num tr-amount">S/ {{ t.amount | number:'1.2-2' }}</td>
+              <td data-label="Fecha">{{ t.date | date:'dd/MM/yyyy' }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+      }
+    </div>
+  </section>
 
-  }
 </div>

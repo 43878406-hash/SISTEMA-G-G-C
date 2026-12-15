@@ -1,116 +1,152 @@
-<div class="container mt-4">
+<div class="mk-page">
 
-  <h2 class="mb-3">Dashboard</h2>
+  <header class="mk-page-header">
+    <div class="mk-page-header__text">
+      <h1 class="mk-page-title">Dashboard</h1>
+      <p class="mk-page-subtitle">Recaudación, saldos y puestos en una sola vista.</p>
+    </div>
+    <div class="mk-toolbar mk-toolbar--end">
+      <button class="mk-btn mk-btn--primary" type="button" (click)="createPuesto()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Nuevo puesto
+      </button>
+    </div>
+  </header>
 
   @let stats = stats$ | async;
   @if (stats) {
-  <div class="row g-3 mb-4">
-    <div class="col-md-4 col-lg-2">
-      <div class="card shadow-sm h-100 border-success">
-        <div class="card-body">
-          <div class="text-muted small">Total recaudado</div>
-          <div class="fs-5 fw-bold text-success">S/ {{ stats.totalCollected | number:'1.2-2' }}</div>
-        </div>
+  <section class="db-kpis" aria-label="Resumen general">
+
+    <article class="db-kpi">
+      <span class="db-kpi__icon db-kpi__icon--success">
+        <i class="bi bi-cash-stack" aria-hidden="true"></i>
+      </span>
+      <div class="db-kpi__text">
+        <p class="db-kpi__label">Total recaudado</p>
+        <p class="db-kpi__value db-kpi__value--success">S/ {{ stats.totalCollected | number:'1.2-2' }}</p>
       </div>
-    </div>
-    <div class="col-md-4 col-lg-2">
-      <div class="card shadow-sm h-100 border-danger">
-        <div class="card-body">
-          <div class="text-muted small">Deuda pendiente</div>
-          <div class="fs-5 fw-bold text-danger">S/ {{ stats.pendingDebt | number:'1.2-2' }}</div>
-        </div>
+    </article>
+
+    <article class="db-kpi">
+      <span class="db-kpi__icon db-kpi__icon--danger">
+        <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+      </span>
+      <div class="db-kpi__text">
+        <p class="db-kpi__label">Deuda pendiente</p>
+        <p class="db-kpi__value db-kpi__value--danger">S/ {{ stats.pendingDebt | number:'1.2-2' }}</p>
       </div>
-    </div>
-    <div class="col-md-4 col-lg-2">
-      <div class="card shadow-sm h-100 border-primary">
-        <div class="card-body">
-          <div class="text-muted small">Saldo total</div>
-          <div class="fs-5 fw-bold text-primary">S/ {{ stats.totalBalance | number:'1.2-2' }}</div>
-        </div>
+    </article>
+
+    <article class="db-kpi">
+      <span class="db-kpi__icon db-kpi__icon--info">
+        <i class="bi bi-bank" aria-hidden="true"></i>
+      </span>
+      <div class="db-kpi__text">
+        <p class="db-kpi__label">Saldo total</p>
+        <p class="db-kpi__value db-kpi__value--info">S/ {{ stats.totalBalance | number:'1.2-2' }}</p>
       </div>
-    </div>
-    <div class="col-md-4 col-lg-2">
-      <div class="card shadow-sm h-100">
-        <div class="card-body">
-          <div class="text-muted small">Puestos totales</div>
-          <div class="fs-5 fw-bold">{{ stats.totalStalls }}</div>
-        </div>
+    </article>
+
+    <article class="db-kpi">
+      <span class="db-kpi__icon db-kpi__icon--accent">
+        <i class="bi bi-shop" aria-hidden="true"></i>
+      </span>
+      <div class="db-kpi__text">
+        <p class="db-kpi__label">Puestos totales</p>
+        <p class="db-kpi__value">{{ stats.totalStalls }}</p>
       </div>
-    </div>
-    <div class="col-md-4 col-lg-2">
-      <div class="card shadow-sm h-100 border-success">
-        <div class="card-body">
-          <div class="text-muted small">Al día</div>
-          <div class="fs-5 fw-bold text-success">{{ stats.stallsUpToDate }}</div>
-        </div>
+    </article>
+
+    <article class="db-kpi">
+      <span class="db-kpi__icon db-kpi__icon--success">
+        <i class="bi bi-check-circle" aria-hidden="true"></i>
+      </span>
+      <div class="db-kpi__text">
+        <p class="db-kpi__label">Al día</p>
+        <p class="db-kpi__value db-kpi__value--success">{{ stats.stallsUpToDate }}</p>
       </div>
-    </div>
-    <div class="col-md-4 col-lg-2">
-      <div class="card shadow-sm h-100 border-warning">
-        <div class="card-body">
-          <div class="text-muted small">Morosos</div>
-          <div class="fs-5 fw-bold text-warning">{{ stats.stallsDelinquent }}</div>
-        </div>
+    </article>
+
+    <article class="db-kpi">
+      <span class="db-kpi__icon db-kpi__icon--warning">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+      </span>
+      <div class="db-kpi__text">
+        <p class="db-kpi__label">Morosos</p>
+        <p class="db-kpi__value db-kpi__value--warning">{{ stats.stallsDelinquent }}</p>
       </div>
-    </div>
-  </div>
+    </article>
+
+  </section>
   }
-
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0">Puestos</h3>
-
-    <button class="btn btn-success" (click)="createPuesto()">
-      + Nuevo puesto
-    </button>
-  </div>
 
   @let puestos = puestos$ | async;
 
-  @if (!puestos) {
-  <div class="text-center">
-    <div class="spinner-border"></div>
-  </div>
-  }
-
-  @else {
-
-  @if (puestos.length === 0) {
-  <div class="alert alert-info">
-    No hay puestos
-  </div>
-  }
-
-  @else {
-
-  <div class="list-group shadow-sm">
-
-    @for (p of puestos; track p.id) {
-
-    <div class="list-group-item d-flex justify-content-between align-items-center">
-
-      <div (click)="seleccionarPuesto(p)" style="cursor:pointer">
-        <strong>Puesto {{ p.name }}</strong>
-        <div class="text-muted small">
-          Dueño: {{ p.ownerName }}
-        </div>
-      </div>
-
-      <div class="btn-group">
-
-        <button class="btn btn-warning btn-sm me-1" (click)="editPuesto(p)">
-          <i class="bi bi-pencil-square"></i>
-        </button>
-
-        <button class="btn btn-danger btn-sm" (click)="deletePuesto(p)">
-          <i class="bi bi-trash"></i>
-        </button>
-      </div>
-
+  <section class="mk-panel" aria-labelledby="puestos-title">
+    <div class="mk-panel__header">
+      <h2 id="puestos-title" class="mk-panel__title">Puestos</h2>
+      @if (puestos) {
+      <span class="mk-badge mk-badge--plain">
+        <span class="mk-visually-hidden">puestos registrados:</span>{{ puestos.length }}
+      </span>
+      }
     </div>
 
-    }
+    <div class="mk-panel__body mk-panel__body--flush">
 
-  </div>
-  }
-  }
+      @if (!puestos) {
+      <div class="db-loading" role="status" aria-label="Cargando puestos">
+        <span class="mk-visually-hidden">Cargando puestos…</span>
+        <div class="mk-skeleton db-skel"></div>
+        <div class="mk-skeleton db-skel"></div>
+        <div class="mk-skeleton db-skel"></div>
+      </div>
+      }
+
+      @else {
+
+      @if (puestos.length === 0) {
+      <div class="mk-empty">
+        <p class="mk-empty__title">Sin puestos registrados</p>
+        <p class="mk-empty__text">Todavía no hay puestos. Crea el primero para empezar a gestionar el mercado.</p>
+        <div class="mk-empty__actions">
+          <button class="mk-btn mk-btn--primary" type="button" (click)="createPuesto()">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            Nuevo puesto
+          </button>
+        </div>
+      </div>
+      }
+
+      @else {
+
+      <ul class="db-list">
+        @for (p of puestos; track p.id) {
+        <li class="db-row">
+          <button class="db-row__main" type="button" (click)="seleccionarPuesto(p)" aria-label="Ver puesto {{ p.name }}">
+            <span class="db-row__icon" aria-hidden="true">
+              <i class="bi bi-shop"></i>
+            </span>
+            <span class="db-row__text">
+              <span class="db-row__name">Puesto {{ p.name }}</span>
+              <span class="db-row__owner">Dueño: {{ p.ownerName }}</span>
+            </span>
+          </button>
+
+          <span class="db-row__actions">
+            <button class="mk-icon-btn" type="button" (click)="editPuesto(p)" aria-label="Editar puesto {{ p.name }}">
+              <i class="bi bi-pencil-square" aria-hidden="true"></i>
+            </button>
+            <button class="mk-icon-btn mk-icon-btn--danger" type="button" (click)="deletePuesto(p)" aria-label="Eliminar puesto {{ p.name }}">
+              <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+          </span>
+        </li>
+        }
+      </ul>
+      }
+      }
+    </div>
+  </section>
+
 </div>

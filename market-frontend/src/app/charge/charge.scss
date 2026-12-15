@@ -1,3 +1,27 @@
-th {
-    text-align: center;
+:host {
+  display: block;
+}
+
+.cg-panel {
+  overflow: hidden;
+}
+
+.cg-loading {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.cg-skel {
+  height: 2.75rem;
+}
+
+.cg-actions-head {
+  text-align: right;
+}
+
+.cg-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }

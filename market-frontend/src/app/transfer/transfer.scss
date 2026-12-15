@@ -1,1 +1,22 @@
-﻿/* Estilos de la pantalla de traspasos */
+﻿:host {
+  display: block;
+}
+
+.tr-panel {
+  overflow: hidden;
+}
+
+.tr-loading {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.tr-skel {
+  height: 2.75rem;
+}
+
+.tr-amount {
+  color: var(--mk-navy-900);
+  font-weight: 600;
+}
