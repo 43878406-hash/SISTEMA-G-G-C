@@ -31,7 +31,7 @@ export class TransferService {
     return this.http.get<TransferDto[]>(this.API_URL);
   }
 
-  create(data: TransferRequestDto): Observable<string> {
-    return this.http.post(this.API_URL, data, { responseType: 'text' });
+  create(data: TransferRequestDto): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(this.API_URL, data);
   }
 }

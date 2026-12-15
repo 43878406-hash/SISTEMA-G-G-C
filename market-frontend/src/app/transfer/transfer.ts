@@ -96,10 +96,10 @@ export class Transfer implements OnInit {
     }).then(result => {
       if (result.isConfirmed) {
         this.transferService.create(result.value).pipe(
-          tap((msg) => {
+          tap((res) => {
             this.reload();
             this.loadStalls();
-            this.swal.success('Traspaso registrado', msg || 'Traspaso realizado con éxito');
+            this.swal.success('Traspaso registrado', res?.message || 'Traspaso realizado con éxito');
           }),
           catchError(err => {
             const message = typeof err.error === 'string' ? err.error : (err.error?.message || 'Error al registrar el traspaso');
