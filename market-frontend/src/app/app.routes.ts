@@ -6,6 +6,7 @@ import { MainLayout } from './layout/main-layout/main-layout';
 import { Puesto } from './puesto/puesto';
 import { Debts } from './debts/debts';
 import { Charge } from './charge/charge';
+import { Transfer } from './transfer/transfer';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
@@ -19,6 +20,7 @@ export const routes: Routes = [
       { path: 'puesto', component: Puesto, canActivate: [authGuard] },
       { path: 'deudas', component: Debts, canActivate: [authGuard] },
       { path: 'cargos', component: Charge, canActivate: [authGuard] },
+      { path: 'traspasos', component: Transfer, canActivate: [authGuard] },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },

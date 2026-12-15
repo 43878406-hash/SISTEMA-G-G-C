@@ -59,6 +59,9 @@ public class TransferServiceImpl implements TransferService {
                 .amount(transfer.getAmount())
                 .date(transfer.getDate())
                 .stallId(transfer.getStall() != null ? transfer.getStall().getId() : null)
+                .stallName(transfer.getStall() != null ? transfer.getStall().getName() : null)
+                .ownerName(transfer.getStall() != null && transfer.getStall().getOwner() != null
+                        ? transfer.getStall().getOwner().getName() : null)
                 .ownerDni(transfer.getStall() != null && transfer.getStall().getOwner() != null
                         ? transfer.getStall().getOwner().getDni() : null)
                 .build();

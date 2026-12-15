@@ -1,0 +1,59 @@
+﻿<div class="container mt-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Traspasos</h2>
+
+    <button class="btn btn-success" (click)="createTransfer()">
+      + Nuevo traspaso
+    </button>
+  </div>
+
+  @let transfers = transfers$ | async;
+
+  @if (!transfers) {
+  <div class="text-center">
+    <div class="spinner-border"></div>
+  </div>
+  }
+
+  @else {
+
+  @if (transfers.length === 0) {
+  <div class="alert alert-info">
+    No hay traspasos registrados
+  </div>
+  }
+
+  @else {
+
+  <div class="table-responsive shadow-sm">
+    <table class="table table-striped align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Puesto</th>
+          <th>Nuevo dueño</th>
+          <th>DNI</th>
+          <th>Monto (S/)</th>
+          <th>Fecha</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of transfers; track t.id) {
+        <tr>
+          <td>{{ t.id }}</td>
+          <td>{{ t.stallName || ('Puesto ' + t.stallId) }}</td>
+          <td>{{ t.ownerName || '-' }}</td>
+          <td>{{ t.ownerDni || '-' }}</td>
+          <td>{{ t.amount | number:'1.2-2' }}</td>
+          <td>{{ t.date | date:'dd/MM/yyyy' }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  }
+
+  }
+</div>
