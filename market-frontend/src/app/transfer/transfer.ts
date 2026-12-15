@@ -5,7 +5,7 @@ import Swal from 'sweetalert2';
 import { TransferDto, TransferService } from '../../services/transfer.service';
 import { StallService } from '../../services/stall.service';
 import { PuestoDto } from '../shared/models/PuestoDto';
-import { SwalService } from '../shared/util/SwalService';
+import { SwalService, swal } from '../shared/util/SwalService';
 
 @Component({
   selector: 'app-transfer',
@@ -55,15 +55,19 @@ export class Transfer implements OnInit {
       .map(s => `<option value="${s.id}">Puesto ${s.name} (Dueño: ${s.ownerName ?? '-'})</option>`)
       .join('');
 
-    Swal.fire({
+    swal.fire({
       title: 'Nuevo traspaso',
       html:
-        `<select id="stallId" class="swal2-select" style="width:80%;margin:10px auto">
+        `<label class="swal-label" for="stallId">Puesto</label>
+        <select id="stallId" class="swal2-select">
           <option value="">Seleccione un puesto</option>
           ${options}
         </select>
+        <label class="swal-label" for="ownerName">Nombre del nuevo dueño</label>
         <input id="ownerName" class="swal2-input" placeholder="Nombre del nuevo dueño" autocomplete="off">
+        <label class="swal-label" for="ownerDni">DNI</label>
         <input id="ownerDni" class="swal2-input" placeholder="DNI (8 dígitos)" autocomplete="off" maxlength="8">
+        <label class="swal-label" for="amount">Monto de venta (S/)</label>
         <input id="amount" type="number" class="swal2-input" placeholder="Monto de venta (S/)" min="0" step="0.01">`,
       showCancelButton: true,
       confirmButtonText: 'Registrar',

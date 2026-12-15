@@ -7,6 +7,7 @@ import { AccountService } from '../../services/account.service';
 import { TransactionType } from '../shared/enum/TransactionType';
 import { TransactionDto } from '../shared/dto/TransactionDto';
 import Swal from 'sweetalert2';
+import { swal } from '../shared/util/SwalService';
 import { StallService } from '../../services/stall.service';
 import { PuestoDto } from '../shared/models/PuestoDto';
 
@@ -87,10 +88,12 @@ export class Puesto implements OnInit {
   }
 
   createIncome() {
-    Swal.fire({
+    swal.fire({
       title: 'Nuevo ingreso',
       html: `
+        <label class="swal-label" for="amount">Monto</label>
         <input id="amount" type="number" min="1" class="swal2-input" placeholder="Monto">
+        <label class="swal-label" for="description">Descripción</label>
         <input id="description" class="swal2-input" placeholder="Descripción">
       `,
       showCancelButton: true,
@@ -121,7 +124,7 @@ export class Puesto implements OnInit {
       this.accountService.getAccount(this.stallId).pipe(
         switchMap(account => {
           if (!account) {
-            Swal.fire('Error', 'No se encontró la cuenta', 'error');
+            swal.fire('Error', 'No se encontró la cuenta', 'error');
             return throwError(() => new Error('Cuenta no encontrada'));
           }
 
@@ -136,14 +139,14 @@ export class Puesto implements OnInit {
         }),
 
         tap(() => {
-          Swal.fire('Éxito', 'Ingreso registrado correctamente', 'success');
+          swal.fire('Éxito', 'Ingreso registrado correctamente', 'success');
           this.refreshAccount$.next();
           this.refreshTransactions$.next();
         }),
 
         catchError(err => {
           console.error(err);
-          Swal.fire('Error', err.error?.message || 'Error al registrar ingreso', 'error');
+          swal.fire('Error', err.error?.message || 'Error al registrar ingreso', 'error');
           return of(null);
         })
 

@@ -5,6 +5,7 @@ import { DebtsService } from '../../services/debts.service';
 import { ChargeService } from '../../services/charge.service';
 import { CommonModule } from '@angular/common';
 import Swal from 'sweetalert2';
+import { swal } from '../shared/util/SwalService';
 import { PaymentService } from '../../services/payment.service';
 import { MonthLabel } from '../shared/enum/Meses';
 import { StallService } from '../../services/stall.service';
@@ -81,11 +82,11 @@ export class Debts implements OnInit {
 
   payDebt(debt: any) {
     if (!this.account?.id) {
-      Swal.fire('Error', 'No se encontró la cuenta del puesto', 'error');
+      swal.fire('Error', 'No se encontró la cuenta del puesto', 'error');
       return;
     }
 
-    Swal.fire({
+    swal.fire({
       title: '¿Confirmar pago?',
       text: `Se pagará S/ ${debt.amount}`,
       icon: 'question',
@@ -102,12 +103,12 @@ export class Debts implements OnInit {
 
         this.paymentService.create(request).subscribe({
           next: () => {
-            Swal.fire('Pagado', 'La deuda fue pagada correctamente', 'success');
+            swal.fire('Pagado', 'La deuda fue pagada correctamente', 'success');
             this.reload();
           },
           error: (err: any) => {
             const message = err.error?.message || 'No se pudo realizar el pago';
-            Swal.fire('Error', message, 'error');
+            swal.fire('Error', message, 'error');
           }
         });
       }
@@ -115,7 +116,7 @@ export class Debts implements OnInit {
   }
 
   payAllDebts() {
-    Swal.fire({
+    swal.fire({
       title: '¿Pagar todas las deudas?',
       text: 'Se pagarán todas las deudas pendientes del puesto usando el saldo de la cuenta.',
       icon: 'question',
@@ -127,12 +128,12 @@ export class Debts implements OnInit {
 
       this.paymentService.payAllByStall(this.stallId).subscribe({
         next: () => {
-          Swal.fire('Pagado', 'Todas las deudas pendientes fueron pagadas', 'success');
+          swal.fire('Pagado', 'Todas las deudas pendientes fueron pagadas', 'success');
           this.reload();
         },
         error: (err: any) => {
           const message = err.error?.message || err.error || 'No se pudo realizar el pago';
-          Swal.fire('Error', message, 'error');
+          swal.fire('Error', message, 'error');
         }
       });
     });
@@ -142,7 +143,7 @@ export class Debts implements OnInit {
     const currentYear = new Date().getFullYear();
     this.chargeService.getAll().pipe(take(1)).subscribe(charges => {
 
-      Swal.fire({
+      swal.fire({
         title: 'Nueva deuda',
         html: `
         <div class="debt-modal">
@@ -229,12 +230,12 @@ export class Debts implements OnInit {
 
           this.debtService.createDebt(debt).subscribe({
             next: () => {
-              Swal.fire('Registrado', 'Deuda creada correctamente', 'success');
+              swal.fire('Registrado', 'Deuda creada correctamente', 'success');
               this.reload();
             },
             error: (err: any) => {
               const message = err.error?.message || 'No se pudo registrar la deuda';
-              Swal.fire('Error', message, 'error');
+              swal.fire('Error', message, 'error');
             }
           });
         }

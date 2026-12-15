@@ -57,10 +57,10 @@
   --mk-fs-kpi: 2.125rem;
   --mk-fs-h1: 1.75rem;
   --mk-fs-h2: 1.125rem;
-  --mk-fs-h3: 0.9375rem;
-  --mk-fs-body: 0.875rem;
-  --mk-fs-sm: 0.8125rem;
-  --mk-fs-xs: 0.75rem;
+  --mk-fs-h3: 1rem;
+  --mk-fs-body: 0.9375rem;
+  --mk-fs-sm: 0.875rem;
+  --mk-fs-xs: 0.8125rem;
   --mk-leading-tight: 1.2;
   --mk-leading: 1.55;
 
@@ -300,7 +300,7 @@ table {
 }
 
 /* --------------------------------------------------------------------------
-   Paneles y métricas
+   Paneles
    -------------------------------------------------------------------------- */
 
 .mk-panel {
@@ -335,101 +335,6 @@ table {
 
 .mk-panel__body--flush {
   padding: 0;
-}
-
-.mk-panel__footer {
-  padding: 0.875rem 1.25rem;
-  border-top: 1px solid var(--mk-border);
-  background: var(--mk-surface-2);
-}
-
-.mk-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  overflow: hidden;
-  background: var(--mk-surface);
-  border: 1px solid var(--mk-border);
-  border-radius: var(--mk-radius-md);
-  box-shadow: var(--mk-shadow-sm);
-}
-
-.mk-stat {
-  min-width: 0;
-  padding: 1.25rem 1.5rem;
-}
-
-.mk-stat + .mk-stat {
-  border-left: 1px solid var(--mk-border);
-}
-
-.mk-stat__label {
-  margin: 0 0 0.375rem;
-  color: var(--mk-text-muted);
-  font-size: var(--mk-fs-sm);
-}
-
-.mk-stat__value {
-  margin: 0;
-  color: var(--mk-navy-900);
-  font-family: var(--mk-font-display);
-  font-size: var(--mk-fs-kpi);
-  font-weight: 600;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-.mk-stat__hint {
-  margin: 0.375rem 0 0;
-  color: var(--mk-text-muted);
-  font-size: var(--mk-fs-xs);
-}
-
-.mk-stat--success .mk-stat__value {
-  color: var(--mk-success-700);
-}
-
-.mk-stat--warning .mk-stat__value {
-  color: var(--mk-warning-700);
-}
-
-.mk-stat--danger .mk-stat__value {
-  color: var(--mk-danger-700);
-}
-
-.mk-stat--accent .mk-stat__value {
-  color: var(--mk-blue-600);
-}
-
-.mk-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.mk-tile {
-  min-width: 0;
-  padding: 1.25rem;
-  background: var(--mk-surface);
-  border: 1px solid var(--mk-border);
-  border-radius: var(--mk-radius-md);
-  box-shadow: var(--mk-shadow-sm);
-}
-
-.mk-tile__label {
-  margin: 0 0 0.375rem;
-  color: var(--mk-text-muted);
-  font-size: var(--mk-fs-sm);
-}
-
-.mk-tile__value {
-  margin: 0;
-  color: var(--mk-navy-900);
-  font-family: var(--mk-font-display);
-  font-size: var(--mk-fs-h1);
-  font-weight: 600;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
 }
 
 /* --------------------------------------------------------------------------
@@ -578,12 +483,6 @@ table {
   --mk-btn-color: var(--mk-navy-900);
 }
 
-.mk-btn--danger {
-  --mk-btn-bg: var(--mk-danger-700);
-  --mk-btn-border: var(--mk-danger-700);
-  --mk-btn-color: #fff;
-}
-
 .mk-btn--sm {
   min-height: 2rem;
   padding: 0.375rem 0.625rem;
@@ -704,7 +603,7 @@ table {
 }
 
 .mk-field__control::placeholder {
-  color: #8a98a8;
+  color: var(--mk-text-muted);
 }
 
 .mk-field__control:focus {
@@ -755,6 +654,249 @@ select.mk-field__control {
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Modales SweetAlert2
+   Solo apariencia, con la identidad MARKET. No altera textos, botones,
+   callbacks ni validaciones definidos en TypeScript.
+   -------------------------------------------------------------------------- */
+
+.swal2-container.swal2-backdrop-show {
+  background: rgba(8, 31, 61, 0.45);
+}
+
+.swal2-popup {
+  width: min(32rem, calc(100vw - 2rem));
+  padding: 2rem 1.75rem 1.75rem;
+  border: 1px solid var(--mk-border);
+  border-radius: var(--mk-radius-lg);
+  background: var(--mk-surface);
+  color: var(--mk-ink-900);
+  font-family: var(--mk-font-body);
+  font-size: var(--mk-fs-body);
+  box-shadow: var(--mk-shadow-lg);
+}
+
+.swal2-title {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  color: var(--mk-navy-900);
+  font-family: var(--mk-font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.swal2-html-container {
+  margin: 0;
+  padding: 0;
+  color: var(--mk-text-muted);
+  font-size: var(--mk-fs-body);
+  line-height: var(--mk-leading);
+}
+
+.swal2-icon {
+  margin: 0 auto 1.25rem;
+}
+
+.swal2-icon.swal2-success {
+  border-color: var(--mk-success-700);
+  color: var(--mk-success-700);
+}
+
+.swal2-icon.swal2-error {
+  border-color: var(--mk-danger-700);
+  color: var(--mk-danger-700);
+}
+
+.swal2-popup .swal2-icon.swal2-success .swal2-success-ring {
+  border-color: var(--mk-success-700);
+}
+
+.swal2-popup .swal2-icon.swal2-success [class^="swal2-success-line"] {
+  background-color: var(--mk-success-700);
+}
+
+.swal2-popup .swal2-icon.swal2-error [class^="swal2-x-mark-line"] {
+  background-color: var(--mk-danger-700);
+}
+
+.swal2-icon.swal2-warning {
+  border-color: var(--mk-warning-700);
+  color: var(--mk-warning-700);
+}
+
+.swal2-icon.swal2-question,
+.swal2-icon.swal2-info {
+  border-color: var(--mk-blue-600);
+  color: var(--mk-blue-600);
+}
+
+.swal2-actions {
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+  padding-top: 0;
+}
+
+.swal2-styled.swal2-confirm {
+  min-height: 2.5rem;
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  border-radius: var(--mk-radius-sm);
+  background-color: var(--mk-blue-600);
+  background-image: none;
+  color: #fff;
+  font-family: var(--mk-font-body);
+  font-size: var(--mk-fs-body);
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color var(--mk-dur-fast) var(--mk-ease);
+}
+
+.swal2-styled.swal2-confirm:hover {
+  background-color: var(--mk-blue-700);
+  background-image: none;
+}
+
+.swal2-styled.swal2-cancel {
+  min-height: 2.5rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--mk-border-strong);
+  border-radius: var(--mk-radius-sm);
+  background-color: var(--mk-surface);
+  background-image: none;
+  color: var(--mk-navy-900);
+  font-family: var(--mk-font-body);
+  font-size: var(--mk-fs-body);
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color var(--mk-dur-fast) var(--mk-ease);
+}
+
+.swal2-styled.swal2-cancel:hover {
+  background-color: var(--mk-surface-2);
+  background-image: none;
+}
+
+.swal2-styled.swal2-deny {
+  min-height: 2.5rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--mk-radius-sm);
+  background-color: var(--mk-danger-700);
+  background-image: none;
+  color: #fff;
+  font-family: var(--mk-font-body);
+  font-size: var(--mk-fs-body);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.swal2-styled:focus {
+  box-shadow: none;
+}
+
+.swal2-popup .swal2-input,
+.swal2-popup .swal2-select,
+.swal2-popup .swal2-textarea,
+.debt-input {
+  width: 100%;
+  max-width: 100%;
+  min-height: 2.5rem;
+  margin: 0.5rem auto;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--mk-border-strong);
+  border-radius: var(--mk-radius-sm);
+  background-color: var(--mk-surface);
+  color: var(--mk-ink-900);
+  font-family: var(--mk-font-body);
+  font-size: 1rem;
+  line-height: 1.4;
+  box-shadow: none;
+  transition:
+    border-color var(--mk-dur-fast) var(--mk-ease),
+    box-shadow var(--mk-dur-fast) var(--mk-ease);
+}
+
+.swal2-popup .swal2-input::placeholder,
+.swal2-popup .swal2-textarea::placeholder,
+.debt-input::placeholder {
+  color: var(--mk-text-muted);
+}
+
+.swal2-popup .swal2-input:focus,
+.swal2-popup .swal2-select:focus,
+.swal2-popup .swal2-textarea:focus,
+.debt-input:focus {
+  outline: none;
+  border-color: var(--mk-blue-600);
+  box-shadow: 0 0 0 0.1875rem rgba(12, 84, 156, 0.18);
+}
+
+.swal2-popup select.swal2-select,
+select.debt-input {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%230C3060' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+}
+
+.swal2-validation-message {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--mk-radius-sm);
+  background: var(--mk-danger-50);
+  color: var(--mk-danger-700);
+  font-size: var(--mk-fs-sm);
+  line-height: 1.4;
+  text-align: left;
+}
+
+.swal2-close {
+  color: var(--mk-text-muted);
+}
+
+.swal2-close:hover {
+  color: var(--mk-navy-900);
+}
+
+/* Formulario de nueva deuda (clases generadas en deudas.ts) */
+.debt-modal {
+  display: grid;
+  gap: 1rem;
+  text-align: left;
+}
+
+.debt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.debt-label {
+  color: var(--mk-navy-900);
+  font-size: var(--mk-fs-sm);
+  font-weight: 600;
+}
+
+.debt-modal .debt-input {
+  margin: 0;
+}
+
+/* Etiquetas de formularios dentro de modales */
+.swal-label {
+  display: block;
+  margin-top: 0.75rem;
+  color: var(--mk-navy-900);
+  font-size: var(--mk-fs-sm);
+  font-weight: 600;
+  text-align: left;
+}
+
+.swal2-html-container .swal-label:first-child {
+  margin-top: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -809,18 +951,6 @@ select.mk-field__control {
 /* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */
-
-@media (max-width: 899.98px) {
-  .mk-stats,
-  .mk-tiles {
-    grid-template-columns: 1fr;
-  }
-
-  .mk-stat + .mk-stat {
-    border-top: 1px solid var(--mk-border);
-    border-left: 0;
-  }
-}
 
 @media (max-width: 767.98px) {
   .mk-page {

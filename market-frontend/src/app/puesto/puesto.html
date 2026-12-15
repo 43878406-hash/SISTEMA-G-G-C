@@ -99,7 +99,7 @@
           <tbody>
             @for (t of transactions; track t.id) {
             <tr>
-              <td data-label="Fecha">{{ t.date }}</td>
+              <td data-label="Fecha">{{ t.date | date:'dd/MM/yyyy' }}</td>
               <td data-label="Descripción" class="mk-table__primary">{{ t.description }}</td>
               <td data-label="Tipo">
                 <span class="mk-badge" [ngClass]="{
