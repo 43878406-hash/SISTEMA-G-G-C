@@ -10,6 +10,8 @@ import java.util.List;
 public interface DebtRepository extends JpaRepository<Debt, Long> {
     List<Debt> findByStallIdOrderByYearDescMonthDesc(Long stallId);
 
+    List<Debt> findByStallIdAndPaidFalseOrderByYearDescMonthDesc(Long stallId);
+
     boolean existsByStallIdAndChargeIdAndYearAndMonth(Long stallId, Long chargeId, Integer year, Integer month);
 
     boolean existsByChargeId(Long chargeId);
