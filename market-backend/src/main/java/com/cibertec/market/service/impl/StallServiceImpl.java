@@ -34,6 +34,13 @@ public class StallServiceImpl implements StallService {
                 .toList();
     }
 
+    @Override
+    public StallResponseDTO getById(Long id) {
+        Stall stall = stallRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Puesto no encontrado"));
+        return convertToResponseDTO(stall);
+    }
+
     @Transactional
     public StallResponseDTO save(StallRequestDTO stallRequestDTO) {
 

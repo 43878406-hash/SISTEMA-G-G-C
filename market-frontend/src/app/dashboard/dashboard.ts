@@ -38,9 +38,7 @@ export class Dashboard implements OnInit {
   }
 
   seleccionarPuesto(puesto: any) {
-    this.router.navigate(['/puesto'], {
-      state: { puesto }
-    });
+    this.router.navigate(['/puesto', puesto.id]);
   }
 
   createPuesto() {
@@ -101,7 +99,6 @@ export class Dashboard implements OnInit {
     });
   }
 
-  // ---------------- DELETE ----------------
   deletePuesto(puesto: any) {
     Swal.fire({
       title: '¿Eliminar puesto?',

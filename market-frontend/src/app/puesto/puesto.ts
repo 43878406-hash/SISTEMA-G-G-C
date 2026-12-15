@@ -1,12 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { TransactionService } from '../../services/transaction.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { BehaviorSubject, catchError, Observable, of, switchMap, tap, throwError } from 'rxjs';
 import { AccountService } from '../../services/account.service';
 import { TransactionType } from '../shared/enum/TransactionType';
 import { TransactionDto } from '../shared/dto/TransactionDto';
 import Swal from 'sweetalert2';
+import { StallService } from '../../services/stall.service';
+import { PuestoDto } from '../shared/models/PuestoDto';
 
 export const TransactionTypeLabel: Record<TransactionType, string> = {
   [TransactionType.INCOME]: 'Ingreso',
@@ -24,124 +26,136 @@ export class Puesto implements OnInit {
 
   private accountService = inject(AccountService);
   private transactionService = inject(TransactionService);
+  private stallService = inject(StallService);
+  private route = inject(ActivatedRoute);
   private router = inject(Router);
-  puesto: any;
-  account$!: Observable<any>;
-  showBalance = false;
-  transactions$!: Observable<TransactionDto[]>;
+
+  puesto: PuestoDto | null = null;
   stallId!: number;
-  loading = true;
+  accountId?: number;
+  showBalance = false;
   TransactionTypeLabel = TransactionTypeLabel;
-  TransactionType = TransactionType;
-  account: any;
-  private refresh$ = new BehaviorSubject<void>(undefined);
+
+  private refreshAccount$ = new BehaviorSubject<void>(undefined);
+  private refreshTransactions$ = new BehaviorSubject<void>(undefined);
+
+  account$!: Observable<any>;
+  transactions$!: Observable<TransactionDto[]>;
 
   ngOnInit(): void {
-
-    this.puesto = history.state.puesto;
-
-    if (!this.puesto) {
-      this.exitTransactions();
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    if (!id) {
+      this.router.navigate(['/dashboard']);
+      return;
     }
 
-    console.log(this.puesto);
-    console.log('Puesto recibido:', this.puesto);
+    this.stallId = id;
+    this.loadPuesto();
     this.loadAccount();
-    this.loadTransactions();
-    this.refresh$.next();
+    this.loadTransacciones();
+  }
+
+  loadPuesto() {
+    this.stallService.getById(this.stallId).pipe(
+      catchError(() => {
+        this.router.navigate(['/dashboard']);
+        return of(null);
+      })
+    ).subscribe(p => this.puesto = p);
   }
 
   loadAccount() {
-    this.account$ = this.accountService.getAccount(this.puesto.id).pipe(
-      tap((data) => {
-        console.log(data);
-        this.account = data;
-      }),
+    this.account$ = this.refreshAccount$.pipe(
+      switchMap(() => this.accountService.getAccount(this.stallId)),
+      tap((acc: any) => this.accountId = acc?.id),
       catchError(err => {
-        console.log(err);
-        if (err.status === 404) {
-          this.exitTransactions();
-          return of(null);
-        }
-        return throwError(() => err);
+        console.error(err);
+        return of(null);
       })
     );
   }
 
-  loadTransactions() {
-    this.transactions$ = this.refresh$.pipe(
-      switchMap(() =>
-        this.transactionService.getTransactions(this.puesto.id)
-      ),
+  loadTransacciones() {
+    this.transactions$ = this.refreshTransactions$.pipe(
+      switchMap(() => this.transactionService.getTransactions(this.stallId)),
+      tap(data => console.log('TRANSACCIONES:', data)),
       catchError(err => {
-        console.log(err);
+        console.error(err);
         return of([]);
       })
     );
   }
 
-  toggleBalance() {
-    this.showBalance = !this.showBalance;
-  }
+  createIncome() {
+    Swal.fire({
+      title: 'Nuevo ingreso',
+      html: `
+        <input id="amount" type="number" min="1" class="swal2-input" placeholder="Monto">
+        <input id="description" class="swal2-input" placeholder="Descripción">
+      `,
+      showCancelButton: true,
+      confirmButtonText: 'Guardar',
+      cancelButtonText: 'Cancelar',
+      preConfirm: () => {
+        const amount = Number((document.getElementById('amount') as HTMLInputElement).value);
+        const description = (document.getElementById('description') as HTMLInputElement).value;
 
-  exitTransactions() {
-    this.router.navigate(['/dashboard']);
+        if (!amount || amount <= 0) {
+          Swal.showValidationMessage('Ingrese un monto válido mayor a 0');
+          return;
+        }
+
+        if (!description.trim()) {
+          Swal.showValidationMessage('La descripción es obligatoria');
+          return;
+        }
+
+        return { amount, description };
+      }
+
+    }).then(result => {
+      if (!result.isConfirmed) return;
+
+      const { amount, description } = result.value;
+
+      this.accountService.getAccount(this.stallId).pipe(
+        switchMap(account => {
+          if (!account) {
+            Swal.fire('Error', 'No se encontró la cuenta', 'error');
+            return throwError(() => new Error('Cuenta no encontrada'));
+          }
+
+          const dto = {
+            accountId: account.id,
+            amount,
+            type: TransactionType.INCOME,
+            description
+          };
+
+          return this.transactionService.createTransaction(dto);
+        }),
+
+        tap(() => {
+          Swal.fire('Éxito', 'Ingreso registrado correctamente', 'success');
+          this.refreshAccount$.next();
+          this.refreshTransactions$.next();
+        }),
+
+        catchError(err => {
+          console.error(err);
+          Swal.fire('Error', err.error?.message || 'Error al registrar ingreso', 'error');
+          return of(null);
+        })
+
+      ).subscribe();
+    });
   }
 
   goToDeudas() {
-    this.router.navigate(['/deudas'], {
-      state: {
-        puesto: this.puesto,
-        account: this.account
-      }
-    });
+    this.router.navigate(['/deudas', this.stallId]);
   }
 
-  createIncome() {
-
-    Swal.fire({
-      title: 'Registrar ingreso',
-      html:
-        `<input id="amount" type="number" class="swal2-input" placeholder="Monto">
-       <input id="description" class="swal2-input" placeholder="Descripción">`,
-      showCancelButton: true,
-      confirmButtonText: 'Guardar',
-      preConfirm: () => {
-
-        const amount = (document.getElementById('amount') as HTMLInputElement).value;
-        const description = (document.getElementById('description') as HTMLInputElement).value;
-
-        if (!amount) {
-          Swal.showValidationMessage('El monto es obligatorio');
-        }
-
-        return {
-          amount: Number(amount),
-          description
-        };
-      }
-    }).then(result => {
-
-      if (!result.isConfirmed) return;
-
-      const payload = {
-        accountId: this.account.id,
-        amount: result.value.amount,
-        type: TransactionType.INCOME,
-        description: result.value.description
-      };
-
-      this.transactionService.createTransaction(payload).pipe(
-        tap(() => {
-          this.refresh$.next();
-          this.loadAccount();
-          Swal.fire('Éxito', 'Ingreso registrado', 'success');
-        }),
-        catchError(err => {
-          Swal.fire('Error', err.error?.message || 'No se pudo registrar', 'error');
-          return of(null);
-        })
-      ).subscribe();
-    });
+  toggleBalance() {
+    this.showBalance = !this.showBalance;
   }
 }

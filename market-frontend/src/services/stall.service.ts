@@ -15,6 +15,10 @@ export class StallService {
     return this.http.get<PuestoDto[]>(this.API_URL);
   }
 
+  getById(id: number): Observable<PuestoDto> {
+    return this.http.get<PuestoDto>(`${this.API_URL}/${id}`);
+  }
+
   create(data: any): Observable<PuestoDto> {
     return this.http.post<PuestoDto>(this.API_URL, data);
   }

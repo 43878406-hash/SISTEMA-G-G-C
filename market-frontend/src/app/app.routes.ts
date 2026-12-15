@@ -17,8 +17,8 @@ export const routes: Routes = [
       {
         path: 'dashboard', component: Dashboard, canActivate: [authGuard]
       },
-      { path: 'puesto', component: Puesto, canActivate: [authGuard] },
-      { path: 'deudas', component: Debts, canActivate: [authGuard] },
+      { path: 'puesto/:id', component: Puesto, canActivate: [authGuard] },
+      { path: 'deudas/:stallId', component: Debts, canActivate: [authGuard] },
       { path: 'cargos', component: Charge, canActivate: [authGuard] },
       { path: 'traspasos', component: Transfer, canActivate: [authGuard] },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }

@@ -22,6 +22,11 @@ public class StallController {
         return ResponseEntity.ok(stallService.getAll());
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<StallResponseDTO> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(stallService.getById(id));
+    }
+
     @PostMapping
     public ResponseEntity<?> create(@RequestBody @Valid StallRequestDTO stallRequestDTO) {
         return ResponseEntity.status(201).body(stallService.save(stallRequestDTO));
