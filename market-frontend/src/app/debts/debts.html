@@ -1,66 +1,113 @@
-<div class="container mt-4">
+<div class="mk-page">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="mb-0">Deudas del puesto {{ puesto?.name }}</h3>
-        <div>
-            <button class="btn btn-success me-2" (click)="createDebt()">
-                + Nueva deuda
-            </button>
-            <button class="btn btn-secondary" (click)="back()">
-                Volver
-            </button>
+  <header class="mk-page-header">
+    <div class="mk-page-header__text">
+      <h1 class="mk-page-title">Deudas del puesto {{ puesto?.name }}</h1>
+      @if (puesto?.ownerName) {
+      <p class="mk-page-subtitle">Dueño: {{ puesto?.ownerName }}</p>
+      }
+    </div>
+    <div class="mk-toolbar mk-toolbar--end">
+      <button class="mk-btn mk-btn--ghost" type="button" (click)="back()">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        Volver
+      </button>
+      <button class="mk-btn mk-btn--secondary" type="button" (click)="payAllDebts()">
+        <i class="bi bi-check2-all" aria-hidden="true"></i>
+        Pagar todas
+      </button>
+      <button class="mk-btn mk-btn--primary" type="button" (click)="createDebt()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Nueva deuda
+      </button>
+    </div>
+  </header>
+
+  @let debts = debts$ | async;
+
+  <section class="mk-panel dt-panel" aria-labelledby="deudas-title">
+    <div class="mk-panel__header">
+      <h2 id="deudas-title" class="mk-panel__title">Deudas</h2>
+      @if (debts) {
+      <span class="mk-badge mk-badge--plain">
+        <span class="mk-visually-hidden">deudas registradas:</span>{{ debts.length }}
+      </span>
+      }
+    </div>
+
+    <div class="mk-panel__body mk-panel__body--flush">
+
+      @if (debts === null || debts === undefined) {
+      <div class="dt-loading" role="status" aria-label="Cargando deudas">
+        <span class="mk-visually-hidden">Cargando deudas…</span>
+        <div class="mk-skeleton dt-skel"></div>
+        <div class="mk-skeleton dt-skel"></div>
+        <div class="mk-skeleton dt-skel"></div>
+      </div>
+      }
+
+      @else {
+
+      @if (debts.length === 0) {
+      <div class="mk-empty">
+        <p class="mk-empty__title">Sin deudas registradas</p>
+        <p class="mk-empty__text">No hay deudas registradas para este puesto.</p>
+        <div class="mk-empty__actions">
+          <button class="mk-btn mk-btn--primary" type="button" (click)="createDebt()">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            Nueva deuda
+          </button>
         </div>
-    </div>
+      </div>
+      }
 
-    @let debts = debts$ | async;
-    @if (debts === null || debts === undefined) {
-    <div class="text-center mt-4">
-        <div class="spinner-border text-primary"></div>
-        <p>Cargando deudas...</p>
-    </div>
-    } @else {
-
-    @if (debts.length === 0) {
-    <div class="alert alert-info mt-3">
-        No hay deudas registradas para este puesto.
-    </div>
-    } @else {
-
-    <table class="table table-striped table-hover shadow-sm mt-3">
-        <thead class="table-dark">
+      @else {
+      <div class="mk-table-wrap">
+        <table class="mk-table mk-table--stack">
+          <caption class="mk-visually-hidden">Deudas del puesto</caption>
+          <thead>
             <tr>
-                <th>Cargo</th>
-                <th>Periodo</th>
-                <th>Monto</th>
-                <th>Estado</th>
-                <th>Acciones</th>
+              <th scope="col">Cargo</th>
+              <th scope="col">Periodo</th>
+              <th scope="col" class="mk-num">Monto</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="dt-actions">Acciones</th>
             </tr>
-        </thead>
-        <tbody>
-
+          </thead>
+          <tbody>
             @for (d of debts; track d.id) {
             <tr>
-                <td>{{ d.chargeName }}</td>
-                <td>{{ d.period }}</td>
-                <td>S/ {{ d.amount | number:'1.2-2' }}</td>
-                <td>
-                    <span class="badge" [ngClass]="d.paid ? 'bg-success' : 'bg-danger'">
-                        {{ d.paid ? 'Pagado' : 'Pendiente' }}
-                    </span>
-                </td>
-                <td class="text-center">
-                    @if (!d.paid) {
-                    <button class="btn btn-sm btn-success" (click)="payDebt(d)">
-                        Pagar
-                    </button>
-                    } @else {
-                    <span class="text-muted">—</span>
-                    }
-                </td>
+              <td data-label="Cargo" class="mk-table__primary">{{ d.chargeName }}</td>
+              <td data-label="Periodo">{{ d.period }}</td>
+              <td data-label="Monto" class="mk-num dt-amount" [ngClass]="{
+                    'dt-amount--pending': !d.paid,
+                    'dt-amount--paid': d.paid
+                  }">S/ {{ d.amount | number:'1.2-2' }}</td>
+              <td data-label="Estado">
+                <span class="mk-badge" [ngClass]="d.paid ? 'mk-badge--success' : 'mk-badge--danger'">
+                  {{ d.paid ? 'Pagado' : 'Pendiente' }}
+                </span>
+              </td>
+              <td data-label="Acciones" class="dt-actions">
+                @if (!d.paid) {
+                <button class="mk-btn mk-btn--primary mk-btn--sm" type="button" (click)="payDebt(d)"
+                  aria-label="Pagar deuda {{ d.chargeName }} {{ d.period }}">
+                  <i class="bi bi-check-lg" aria-hidden="true"></i>
+                  Pagar
+                </button>
+                } @else {
+                <span class="mk-visually-hidden">Sin acciones disponibles</span>
+                <span class="mk-table__muted" aria-hidden="true">—</span>
+                }
+              </td>
             </tr>
             }
-        </tbody>
-    </table>
-    }
-    }
+          </tbody>
+        </table>
+      </div>
+      }
+      }
+    </div>
+  </section>
+
 </div>

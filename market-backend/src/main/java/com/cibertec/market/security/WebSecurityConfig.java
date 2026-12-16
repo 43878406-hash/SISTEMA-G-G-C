@@ -30,7 +30,6 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(auth ->
                         auth
                                 .requestMatchers("/error").permitAll()
-                                .requestMatchers(HttpMethod.GET, "/usuarios/unprotected").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/usuarios/login").permitAll()
                                 .anyRequest()
                                 .authenticated())

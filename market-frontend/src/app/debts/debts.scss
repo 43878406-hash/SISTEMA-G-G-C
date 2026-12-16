@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.dt-panel {
+  overflow: hidden;
+}
+
+.dt-loading {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.dt-skel {
+  height: 2.75rem;
+}
+
+.dt-amount {
+  font-weight: 600;
+}
+
+.dt-amount--pending {
+  color: var(--mk-danger-700);
+}
+
+.dt-amount--paid {
+  color: var(--mk-text-muted);
+}
+
+.dt-actions {
+  text-align: right;
+}
