@@ -2,7 +2,6 @@ package com.cibertec.market.service.impl;
 
 import com.cibertec.market.dto.StallRequestDTO;
 import com.cibertec.market.dto.StallResponseDTO;
-import com.cibertec.market.exception.BusinessException;
 import com.cibertec.market.exception.ResourceNotFoundException;
 import com.cibertec.market.model.Owner;
 import com.cibertec.market.model.Stall;
@@ -13,7 +12,6 @@ import com.cibertec.market.service.AccountService;
 import com.cibertec.market.service.StallService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -34,22 +32,15 @@ public class StallServiceImpl implements StallService {
                 .toList();
     }
 
-    @Override
-    public StallResponseDTO getById(Long id) {
-        Stall stall = stallRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Puesto no encontrado"));
-        return convertToResponseDTO(stall);
-    }
-
     @Transactional
     public StallResponseDTO save(StallRequestDTO stallRequestDTO) {
 
         if (stallRepository.existsByName(stallRequestDTO.getName())) {
-            throw new BusinessException("El puesto ya existe");
+            throw new RuntimeException("El puesto ya existe");
         }
 
         Owner market = ownerRepository.findById(MARKET_ID)
-                .orElseThrow(() -> new ResourceNotFoundException("Mercado no existe"));
+                .orElseThrow(() -> new RuntimeException("Mercado no existe"));
 
         Stall stall = Stall.builder()
                 .name(stallRequestDTO.getName())
@@ -72,9 +63,9 @@ public class StallServiceImpl implements StallService {
         }
 
         Stall stall = stallRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Puesto no encontrado"));
+                .orElseThrow(() -> new RuntimeException("Puesto no encontrado"));
         if (stallRepository.existsByNameAndIdNot(stallRequestDTO.getName(), id)) {
-            throw new BusinessException("El número de puesto ya está siendo usado");
+            throw new RuntimeException("El número de puesto ya está siendo usado");
         }
         stall.setName(stallRequestDTO.getName());
         return convertToResponseDTO(stallRepository.save(stall));
@@ -85,12 +76,8 @@ public class StallServiceImpl implements StallService {
         Stall stall = stallRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Puesto no encontrado"));
 
-        try {
-            accountService.deleteByStallId(id);
-            stallRepository.delete(stall);
-        } catch (DataIntegrityViolationException ex) {
-            throw new BusinessException("No se puede eliminar el puesto porque tiene deudas, transacciones o traspasos asociados");
-        }
+        accountService.deleteByStallId(id);
+        stallRepository.delete(stall);
     }
 
     public boolean notExistById(Long id) {

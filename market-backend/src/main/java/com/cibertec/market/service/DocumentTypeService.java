@@ -1,11 +1,11 @@
 package com.cibertec.market.service;
 
-import com.cibertec.market.dto.DocumentTypeDTO;
+import com.cibertec.market.model.DocumentType;
 
 import java.util.List;
 
 public interface DocumentTypeService {
-    List<DocumentTypeDTO> getAllDocumentTypes();
+    List<DocumentType> getAllDocumentTypes();
 
-    DocumentTypeDTO saveDocumentType(DocumentTypeDTO documentTypeDTO);
+    void saveDocumentType(DocumentType documentType);
 }

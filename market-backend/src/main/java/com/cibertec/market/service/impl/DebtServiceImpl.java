@@ -56,7 +56,7 @@ public class DebtServiceImpl implements DebtsService {
     }
 
     public List<DebtResponseDTO> getPendingDebtsByStall(Long stallId) {
-        return debtRepository.findByStallIdAndPaidFalseOrderByYearDescMonthDesc(stallId).stream()
+        return debtRepository.findByStallIdOrderByYearDescMonthDesc(stallId).stream()
                 .map(this::convertToResponseDTO)
                 .toList();
     }

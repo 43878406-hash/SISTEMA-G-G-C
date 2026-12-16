@@ -1,126 +1,92 @@
-<div class="mk-page">
+<div class="container mt-4">
 
-  <header class="mk-page-header">
-    <div class="mk-page-header__text">
-      <h1 class="mk-page-title">Puesto {{ puesto?.name }}</h1>
-      @if (puesto?.ownerName) {
-      <p class="mk-page-subtitle">Dueño: {{ puesto?.ownerName }}</p>
-      }
+    <div class="d-flex justify-content-between align-items-start mb-3">
+
+        <h3>Puesto {{ puesto?.name }}</h3>
+
+        @let account = account$ | async;
+        @if (account) {
+        <div class="card shadow-sm" style="width: 280px;">
+            <div class="card-body">
+                <p class="mb-1">
+                    <strong>Número cuenta:</strong><br>
+                    {{ account.number }}
+                </p>
+                <p class="mb-2">
+                    <strong>Saldo:</strong><br>
+                    @if (showBalance) {
+                    <span>S/ {{ account.balance | number:'1.2-2' }}</span>
+                    } @else {
+                    <span>S/ ******</span>
+                    }
+                    <button class="btn btn-sm btn-link p-0 ms-2" (click)="toggleBalance()">
+                        <i class="bi" [ngClass]="showBalance ? 'bi-eye-slash' : 'bi-eye'">
+                        </i>
+                    </button>
+                </p>
+            </div>
+        </div>
+        }
     </div>
 
-    @let account = account$ | async;
-    @if (account) {
-    <div class="pt-account">
-      <dl class="pt-account__list">
-        <div class="pt-account__row">
-          <dt>Número de cuenta</dt>
-          <dd class="pt-account__number">{{ account.number }}</dd>
-        </div>
-        <div class="pt-account__row">
-          <dt>Saldo</dt>
-          <dd class="pt-account__balance">
-            @if (showBalance) {
-            <span>S/ {{ account.balance | number:'1.2-2' }}</span>
-            } @else {
-            <span>S/ ******</span>
-            }
-            <button class="mk-icon-btn" type="button" (click)="toggleBalance()"
-              [attr.aria-label]="showBalance ? 'Ocultar saldo' : 'Mostrar saldo'" [attr.aria-pressed]="showBalance">
-              <i class="bi" [ngClass]="showBalance ? 'bi-eye-slash' : 'bi-eye'" aria-hidden="true"></i>
-            </button>
-          </dd>
-        </div>
-      </dl>
+    <button class="btn btn-warning btn-sm mb-3" (click)="goToDeudas()">
+        Deudas
+    </button>
+
+    <button class="btn btn-success btn-sm mb-3 mx-3" (click)="createIncome()">
+        + Ingreso
+    </button>
+
+    <h4>Transacciones</h4>
+
+    @let transactions = transactions$ | async;
+
+    @if (transactions === null || transactions === undefined) {
+    <div class="text-center mt-4">
+        <div class="spinner-border text-primary"></div>
+        <p>Cargando transacciones...</p>
     </div>
     }
-  </header>
 
-  <div class="mk-toolbar pt-actions">
-    <button class="mk-btn mk-btn--secondary" type="button" (click)="goToDeudas()">
-      <i class="bi bi-receipt" aria-hidden="true"></i>
-      Deudas
-    </button>
-    <button class="mk-btn mk-btn--primary" type="button" (click)="createIncome()">
-      <i class="bi bi-plus-lg" aria-hidden="true"></i>
-      Ingreso
-    </button>
-  </div>
+    @else {
 
-  @let transactions = transactions$ | async;
-
-  <section class="mk-panel pt-panel" aria-labelledby="transacciones-title">
-    <div class="mk-panel__header">
-      <h2 id="transacciones-title" class="mk-panel__title">Transacciones</h2>
-      @if (transactions) {
-      <span class="mk-badge mk-badge--plain">
-        <span class="mk-visually-hidden">transacciones registradas:</span>{{ transactions.length }}
-      </span>
-      }
+    @if (transactions.length === 0) {
+    <div class="alert alert-info mt-3">
+        No hay transacciones para este puesto.
     </div>
+    }
 
-    <div class="mk-panel__body mk-panel__body--flush">
+    @else {
+    <table class="table table-striped mt-3 shadow-sm">
 
-      @if (transactions === null || transactions === undefined) {
-      <div class="pt-loading" role="status" aria-label="Cargando transacciones">
-        <span class="mk-visually-hidden">Cargando transacciones…</span>
-        <div class="mk-skeleton pt-skel"></div>
-        <div class="mk-skeleton pt-skel"></div>
-        <div class="mk-skeleton pt-skel"></div>
-      </div>
-      }
-
-      @else {
-
-      @if (transactions.length === 0) {
-      <div class="mk-empty">
-        <p class="mk-empty__title">Sin transacciones</p>
-        <p class="mk-empty__text">No hay transacciones para este puesto.</p>
-        <div class="mk-empty__actions">
-          <button class="mk-btn mk-btn--primary" type="button" (click)="createIncome()">
-            <i class="bi bi-plus-lg" aria-hidden="true"></i>
-            Nuevo ingreso
-          </button>
-        </div>
-      </div>
-      }
-
-      @else {
-      <div class="mk-table-wrap">
-        <table class="mk-table mk-table--stack">
-          <caption class="mk-visually-hidden">Transacciones del puesto</caption>
-          <thead>
+        <thead class="table-dark">
             <tr>
-              <th scope="col">Fecha</th>
-              <th scope="col">Descripción</th>
-              <th scope="col">Tipo</th>
-              <th scope="col" class="mk-num">Monto</th>
+                <th>Fecha</th>
+                <th>Descripción</th>
+                <th>Tipo</th>
+                <th>Monto</th>
             </tr>
-          </thead>
-          <tbody>
+        </thead>
+
+        <tbody>
             @for (t of transactions; track t.id) {
             <tr>
-              <td data-label="Fecha">{{ t.date }}</td>
-              <td data-label="Descripción" class="mk-table__primary">{{ t.description }}</td>
-              <td data-label="Tipo">
-                <span class="mk-badge" [ngClass]="{
-                    'mk-badge--success': t.type === 'INCOME',
-                    'mk-badge--danger': t.type === 'EXPENSE'
+                <td>{{ t.date }}</td>
+                <td>{{ t.description }}</td>
+                <td>
+                    <span class="badge" [ngClass]="{
+                    'bg-success': t.type === 'INCOME',
+                    'bg-danger': t.type === 'EXPENSE'
                   }">
-                  {{ TransactionTypeLabel[t.type] }}
-                </span>
-              </td>
-              <td data-label="Monto" class="mk-num pt-amount" [ngClass]="{
-                    'pt-amount--income': t.type === 'INCOME',
-                    'pt-amount--expense': t.type === 'EXPENSE'
-                  }">S/ {{ t.amount | number:'1.2-2' }}</td>
+                        {{ TransactionTypeLabel[t.type] }}
+                    </span>
+                </td>
+                <td class="text-center">S/ {{ t.amount | number:'1.2-2' }}</td>
             </tr>
             }
-          </tbody>
-        </table>
-      </div>
-      }
-      }
-    </div>
-  </section>
+        </tbody>
 
+    </table>
+    }
+    }
 </div>

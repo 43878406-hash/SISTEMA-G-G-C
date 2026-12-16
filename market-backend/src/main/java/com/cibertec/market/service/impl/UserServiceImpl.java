@@ -1,6 +1,5 @@
 package com.cibertec.market.service.impl;
 
-import com.cibertec.market.exception.UnauthorizedException;
 import com.cibertec.market.model.User;
 import com.cibertec.market.repository.UserRepository;
 import com.cibertec.market.security.JWTAuthenticationConfig;
@@ -20,9 +19,13 @@ public class UserServiceImpl implements UserService {
     public String login(String username, String rawPassword) {
         User user = userRepository.findByUsername(username);
 
-        if (user == null || !passwordEncoder.matches(rawPassword, user.getPassword())) {
-            throw new UnauthorizedException("Credenciales inválidas");
+        if (user == null) {
+            throw new RuntimeException("Usuario no existe");
         }
+
+        if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
+           throw new RuntimeException("Credenciales inválidas");
+       }
 
         return jwtAuthenticationConfig.getJWTToken(
                 user.getUsername(),
