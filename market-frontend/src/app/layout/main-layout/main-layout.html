@@ -1,32 +1,44 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container-fluid">
+<a class="mk-skip-link" href="#contenido">Saltar al contenido</a>
 
-        <a class="navbar-brand">Market Cibertec</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+<header class="ml-header">
+  <div class="ml-header__inner">
+    <a class="ml-brand" routerLink="/dashboard" aria-label="MARKET Cibertec, ir al dashboard">
+      <img class="ml-brand__mark" src="brand-mark.svg" alt="" width="44" height="44">
+      <span class="ml-brand__word">
+        <span class="ml-brand__name">MARKET</span>
+        <span class="ml-brand__sub">Cibertec</span>
+      </span>
+    </a>
 
-        <div class="collapse navbar-collapse">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link" routerLink="/dashboard" routerLinkActive="active"
-                        [routerLinkActiveOptions]="{ exact: true }">
-                        Dashboard
-                    </a>
-                </li>
+    <nav class="ml-nav" aria-label="Navegación principal">
+      <a class="ml-nav__link" routerLink="/dashboard" routerLinkActive="is-active" #navDashboard="routerLinkActive"
+        [routerLinkActiveOptions]="{ exact: true }" [attr.aria-current]="navDashboard.isActive ? 'page' : null">
+        Dashboard
+      </a>
+      <a class="ml-nav__link" routerLink="/cargos" routerLinkActive="is-active" #navCargos="routerLinkActive"
+        [routerLinkActiveOptions]="{ exact: true }" [attr.aria-current]="navCargos.isActive ? 'page' : null">
+        Cargos
+      </a>
+      <a class="ml-nav__link" routerLink="/traspasos" routerLinkActive="is-active" #navTraspasos="routerLinkActive"
+        [routerLinkActiveOptions]="{ exact: true }" [attr.aria-current]="navTraspasos.isActive ? 'page' : null">
+        Traspasos
+      </a>
+      <a class="ml-nav__link" routerLink="/duenos" routerLinkActive="is-active" #navDuenos="routerLinkActive"
+        [routerLinkActiveOptions]="{ exact: true }" [attr.aria-current]="navDuenos.isActive ? 'page' : null">
+        Dueños
+      </a>
+    </nav>
 
-                <li class="nav-item">
-                    <a class="nav-link" routerLink="/cargos" routerLinkActive="active"
-                        [routerLinkActiveOptions]="{ exact: true }">
-                        Cargos
-                    </a>
-                </li>
-            </ul>
-            <button class="btn btn-outline-light" (click)="logout()">Salir</button>
-        </div>
+    <div class="ml-account">
+      <span class="ml-account__label">Administración</span>
+      <button class="mk-btn mk-btn--ghost mk-btn--sm ml-logout" type="button" (click)="logout()" aria-label="Cerrar sesión">
+        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+        <span class="ml-logout__text">Cerrar sesión</span>
+      </button>
     </div>
-</nav>
+  </div>
+</header>
 
-<div class="container mt-3">
-    <router-outlet></router-outlet>
-</div>
+<main id="contenido" class="ml-main" tabindex="-1">
+  <router-outlet></router-outlet>
+</main>

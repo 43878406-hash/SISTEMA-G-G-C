@@ -1,0 +1,87 @@
+﻿<div class="mk-page">
+
+  <header class="mk-page-header">
+    <div class="mk-page-header__text">
+      <h1 class="mk-page-title">Traspasos</h1>
+      <p class="mk-page-subtitle">Historial de traspasos de puestos.</p>
+    </div>
+    <div class="mk-toolbar mk-toolbar--end">
+      <button class="mk-btn mk-btn--primary" type="button" (click)="createTransfer()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Nuevo traspaso
+      </button>
+    </div>
+  </header>
+
+  @let transfers = transfers$ | async;
+
+  <section class="mk-panel tr-panel" aria-labelledby="traspasos-title">
+    <div class="mk-panel__header">
+      <h2 id="traspasos-title" class="mk-panel__title">Historial</h2>
+      @if (transfers) {
+      <span class="mk-badge mk-badge--plain">
+        <span class="mk-visually-hidden">traspasos registrados:</span>{{ transfers.length }}
+      </span>
+      }
+    </div>
+
+    <div class="mk-panel__body mk-panel__body--flush">
+
+      @if (!transfers) {
+      <div class="tr-loading" role="status" aria-label="Cargando traspasos">
+        <span class="mk-visually-hidden">Cargando traspasos…</span>
+        <div class="mk-skeleton tr-skel"></div>
+        <div class="mk-skeleton tr-skel"></div>
+        <div class="mk-skeleton tr-skel"></div>
+      </div>
+      }
+
+      @else {
+
+      @if (transfers.length === 0) {
+      <div class="mk-empty">
+        <p class="mk-empty__title">Sin traspasos registrados</p>
+        <p class="mk-empty__text">No hay traspasos registrados</p>
+        <div class="mk-empty__actions">
+          <button class="mk-btn mk-btn--primary" type="button" (click)="createTransfer()">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            Nuevo traspaso
+          </button>
+        </div>
+      </div>
+      }
+
+      @else {
+      <div class="mk-table-wrap">
+        <table class="mk-table mk-table--stack">
+          <caption class="mk-visually-hidden">Historial de traspasos</caption>
+          <thead>
+            <tr>
+              <th scope="col">N.º</th>
+              <th scope="col">Puesto</th>
+              <th scope="col">Nuevo dueño</th>
+              <th scope="col">DNI</th>
+              <th scope="col" class="mk-num">Monto</th>
+              <th scope="col">Fecha</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of transfers; track t.id) {
+            <tr>
+              <td data-label="N.º" class="mk-table__muted">{{ t.id }}</td>
+              <td data-label="Puesto" class="mk-table__primary">{{ t.stallName || ('Puesto ' + t.stallId) }}</td>
+              <td data-label="Nuevo dueño">{{ t.ownerName || '-' }}</td>
+              <td data-label="DNI" class="mk-table__muted">{{ t.ownerDni || '-' }}</td>
+              <td data-label="Monto" class="mk-num tr-amount">S/ {{ t.amount | number:'1.2-2' }}</td>
+              <td data-label="Fecha">{{ t.date | date:'dd/MM/yyyy' }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+      }
+    </div>
+  </section>
+
+</div>

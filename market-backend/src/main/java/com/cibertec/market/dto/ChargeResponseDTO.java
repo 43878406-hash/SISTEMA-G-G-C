@@ -1,5 +1,7 @@
 package com.cibertec.market.dto;
 
+import java.math.BigDecimal;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,4 +17,6 @@ public class ChargeResponseDTO {
     private String name;
 
     private String description;
+
+    private BigDecimal amount;
 }

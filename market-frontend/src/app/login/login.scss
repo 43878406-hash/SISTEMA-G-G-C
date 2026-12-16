@@ -1,0 +1,226 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: var(--mk-surface);
+}
+
+.login {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  min-height: 100dvh;
+}
+
+.login-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 3rem;
+  background: var(--mk-navy-900);
+  color: #fff;
+}
+
+.login-brand__pattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(60deg, rgba(255, 255, 255, 0.055) 0 1px, transparent 1px 30px),
+    repeating-linear-gradient(-60deg, rgba(255, 255, 255, 0.055) 0 1px, transparent 1px 30px);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 86%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 86%);
+}
+
+.login-brand__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.5rem;
+  height: 100%;
+}
+
+.login-brand__lockup {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.login-brand__tile {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: var(--mk-radius-md);
+  background: #fff;
+  box-shadow: var(--mk-shadow-lg);
+}
+
+.login-brand__tile img {
+  width: 3.375rem;
+  height: 3.375rem;
+}
+
+.login-brand__word {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.login-brand__word strong {
+  font-family: var(--mk-font-display);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #fff;
+}
+
+.login-brand__word span {
+  margin-top: 0.25rem;
+  font-size: var(--mk-fs-xs);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.login-brand__copy {
+  max-width: 22rem;
+}
+
+.login-brand__headline {
+  margin: 0 0 1rem;
+  font-family: var(--mk-font-display);
+  font-size: clamp(2.25rem, 3.4vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: #fff;
+  text-wrap: balance;
+}
+
+.login-brand__text {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.login-brand__footer {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--mk-fs-xs);
+}
+
+.login-panel {
+  display: grid;
+  place-items: center;
+  padding: 3rem 2rem;
+  background: var(--mk-surface);
+}
+
+.login-form {
+  width: 100%;
+  max-width: 24.5rem;
+}
+
+.login-form__title {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.login-form__subtitle {
+  margin: 0.5rem 0 2rem;
+  color: var(--mk-text-muted);
+  font-size: 1rem;
+}
+
+.login-form__body {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.login .mk-field__label {
+  font-size: 0.9375rem;
+}
+
+.login .mk-field__control {
+  min-height: 3rem;
+  padding: 0.625rem 0.875rem;
+  font-size: 1rem;
+}
+
+.login-form__submit {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+}
+
+.login-form__note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 2rem 0 0;
+  color: var(--mk-text-muted);
+  font-size: var(--mk-fs-xs);
+}
+
+@media (max-width: 899.98px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+
+  .login-brand {
+    min-height: 15.5rem;
+    padding: 2rem 1.5rem;
+  }
+
+  .login-brand__inner {
+    gap: 1.5rem;
+  }
+
+  .login-brand__headline {
+    margin-bottom: 0.625rem;
+    font-size: 1.875rem;
+  }
+
+  .login-brand__text {
+    font-size: 1rem;
+  }
+
+  .login-brand__footer {
+    display: none;
+  }
+
+  .login-panel {
+    align-items: start;
+    padding: 2.5rem 1.5rem 3.5rem;
+  }
+}
+
+@media (max-width: 559.98px) {
+  .login-brand {
+    min-height: 13.5rem;
+    padding: 1.75rem 1.25rem;
+  }
+
+  .login-brand__tile {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  .login-brand__tile img {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .login-brand__headline {
+    font-size: 1.75rem;
+  }
+
+  .login-panel {
+    padding: 2rem 1.25rem 3rem;
+  }
+}

@@ -6,8 +6,10 @@ import com.cibertec.market.dto.TransactionRequestDTO;
 import com.cibertec.market.enums.TransactionType;
 import com.cibertec.market.exception.BusinessException;
 import com.cibertec.market.exception.ResourceNotFoundException;
+import com.cibertec.market.model.Account;
 import com.cibertec.market.model.Debt;
 import com.cibertec.market.model.Payment;
+import com.cibertec.market.repository.AccountRepository;
 import com.cibertec.market.repository.DebtRepository;
 import com.cibertec.market.repository.PaymentRepository;
 import com.cibertec.market.service.PaymentService;
@@ -24,6 +26,7 @@ import java.util.List;
 public class PaymentServiceImpl implements PaymentService {
     private final PaymentRepository paymentRepository;
     private final DebtRepository debtRepository;
+    private final AccountRepository accountRepository;
     private final TransactionService transactionService;
 
     @Override
@@ -48,14 +51,17 @@ public class PaymentServiceImpl implements PaymentService {
     @Transactional
     public List<PaymentResponseDTO> payAllDebtsByStall(Long stallId) {
 
-        List<Debt> debts = debtRepository.findByStallIdOrderByYearDescMonthDesc(stallId);
+        List<Debt> debts = debtRepository.findByStallIdAndPaidFalseOrderByYearDescMonthDesc(stallId);
 
         if (debts.isEmpty()) {
             throw new BusinessException("El puesto no tiene deudas pendientes.");
         }
 
+        Account account = accountRepository.findByStallId(stallId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cuenta no encontrada para el puesto"));
+
         List<Payment> payments = debts.stream()
-                .map(this::payDebt)
+                .map(debt -> payDebtWithTransaction(debt, account.getId()))
                 .toList();
 
         return paymentRepository.saveAll(payments)
@@ -75,8 +81,9 @@ public class PaymentServiceImpl implements PaymentService {
         }
     }
 
-    private Payment payDebt(Debt debt) {
+    private Payment payDebtWithTransaction(Debt debt, Long accountId) {
         debt.setPaid(true);
+        registerExpenseTransaction(accountId, debt, buildPaymentDescription(debt));
         return buildPayment(debt);
     }
 
@@ -89,14 +96,25 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     private void registerExpenseTransaction(PaymentRequestDTO request, Debt debt) {
+        registerExpenseTransaction(request.getAccountId(), debt, request.getDescription());
+    }
+
+    private void registerExpenseTransaction(Long accountId, Debt debt, String description) {
         TransactionRequestDTO tx = TransactionRequestDTO.builder()
-                .accountId(request.getAccountId())
+                .accountId(accountId)
                 .amount(debt.getAmount())
                 .type(TransactionType.EXPENSE)
-                .description(request.getDescription())
+                .description(description)
                 .build();
 
         transactionService.registerTransaction(tx);
+    }
+
+    private String buildPaymentDescription(Debt debt) {
+        return String.format("Pago de deuda - %s (%02d/%d)",
+                debt.getCharge().getName(),
+                debt.getMonth(),
+                debt.getYear());
     }
 
     private PaymentResponseDTO convertToResponseDTO(Payment payment) {

@@ -1,6 +1,10 @@
 package com.cibertec.market.dto;
 
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import java.math.BigDecimal;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,4 +22,8 @@ public class ChargeRequestDTO {
 
     @NotBlank(message = "Ingrese la descripción")
     private String description;
+
+    @NotNull(message = "El monto del cargo es obligatorio")
+    @DecimalMin(value = "0.0", inclusive = true, message = "El monto no puede ser negativo")
+    private BigDecimal amount;
 }

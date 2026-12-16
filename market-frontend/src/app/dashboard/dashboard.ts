@@ -4,7 +4,9 @@ import { Observable, BehaviorSubject, switchMap, catchError, of, tap } from 'rxj
 import { PuestoDto } from '../shared/models/PuestoDto';
 import { Router, RouterModule } from '@angular/router';
 import Swal from 'sweetalert2';
+import { swal } from '../shared/util/SwalService';
 import { CommonModule } from '@angular/common';
+import { DashboardService, DashboardStats } from '../../services/dashboard.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -16,14 +18,17 @@ import { CommonModule } from '@angular/common';
 export class Dashboard implements OnInit {
 
   private stallService = inject(StallService);
+  private dashboardService = inject(DashboardService);
   private router = inject(Router);
 
   private refresh$ = new BehaviorSubject<void>(undefined);
 
   puestos$!: Observable<PuestoDto[]>;
+  stats$!: Observable<DashboardStats | null>;
 
   ngOnInit(): void {
     this.loadPuestos();
+    this.loadStats();
   }
 
   loadPuestos() {
@@ -33,24 +38,31 @@ export class Dashboard implements OnInit {
     );
   }
 
+  loadStats() {
+    this.stats$ = this.refresh$.pipe(
+      switchMap(() => this.dashboardService.getStats()),
+      catchError(() => of(null))
+    );
+  }
+
   reload() {
     this.refresh$.next();
   }
 
   seleccionarPuesto(puesto: any) {
-    this.router.navigate(['/puesto'], {
-      state: { puesto }
-    });
+    this.router.navigate(['/puesto', puesto.id]);
   }
 
   createPuesto() {
-    Swal.fire({
+    swal.fire({
       title: 'Nuevo puesto',
-      input: 'text',
-      inputPlaceholder: 'Nombre del puesto',
+      html:
+        `<label class="swal-label" for="puesto-name">Nombre del puesto</label>
+       <input id="puesto-name" class="swal2-input" placeholder="Nombre del puesto" autocomplete="off">`,
       showCancelButton: true,
       confirmButtonText: 'Guardar',
-      preConfirm: (name) => {
+      preConfirm: () => {
+        const name = (document.getElementById('puesto-name') as HTMLInputElement).value;
         if (!name) {
           Swal.showValidationMessage('El nombre es obligatorio');
         }
@@ -62,10 +74,10 @@ export class Dashboard implements OnInit {
       this.stallService.create(result.value).pipe(
         tap(() => {
           this.reload();
-          Swal.fire('OK', 'Puesto creado', 'success');
+          swal.fire({ title: 'Puesto creado', icon: 'success' });
         }),
         catchError(err => {
-          Swal.fire('Error', err.error || 'Error al crear', 'error');
+          swal.fire('Error', err.error?.message || err.error || 'Error al crear', 'error');
           return of(null);
         })
       ).subscribe();
@@ -73,13 +85,15 @@ export class Dashboard implements OnInit {
   }
 
   editPuesto(puesto: any) {
-    Swal.fire({
+    swal.fire({
       title: 'Editar puesto',
-      input: 'text',
-      inputValue: puesto.name,
+      html:
+        `<label class="swal-label" for="puesto-name">Nombre del puesto</label>
+       <input id="puesto-name" class="swal2-input" value="${puesto.name}" placeholder="Nombre del puesto" autocomplete="off">`,
       showCancelButton: true,
       confirmButtonText: 'Actualizar',
-      preConfirm: (name) => {
+      preConfirm: () => {
+        const name = (document.getElementById('puesto-name') as HTMLInputElement).value;
         if (!name) {
           Swal.showValidationMessage('El nombre es obligatorio');
         }
@@ -91,19 +105,18 @@ export class Dashboard implements OnInit {
       this.stallService.update(puesto.id, result.value).pipe(
         tap(() => {
           this.reload();
-          Swal.fire('OK', 'Puesto actualizado', 'success');
+          swal.fire({ title: 'Puesto actualizado', icon: 'success' });
         }),
         catchError(err => {
-          Swal.fire('Error', err.error || 'Error al actualizar', 'error');
+          swal.fire('Error', err.error?.message || err.error || 'Error al actualizar', 'error');
           return of(null);
         })
       ).subscribe();
     });
   }
 
-  // ---------------- DELETE ----------------
   deletePuesto(puesto: any) {
-    Swal.fire({
+    swal.fire({
       title: '¿Eliminar puesto?',
       text: `Se eliminará ${puesto.name}`,
       icon: 'warning',
@@ -115,10 +128,10 @@ export class Dashboard implements OnInit {
       this.stallService.delete(puesto.id).pipe(
         tap(() => {
           this.reload();
-          Swal.fire('Eliminado', 'Puesto eliminado', 'success');
+          swal.fire('Eliminado', 'Puesto eliminado', 'success');
         }),
         catchError(err => {
-          Swal.fire('Error', err.error || 'No se pudo eliminar', 'error');
+          swal.fire('Error', err.error?.message || err.error || 'No se pudo eliminar', 'error');
           return of(null);
         })
       ).subscribe();

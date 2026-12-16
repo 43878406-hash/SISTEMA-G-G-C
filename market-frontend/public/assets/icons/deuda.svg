@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <title>Deuda pendiente</title>
+  <rect x="11" y="5" width="24" height="38" rx="3" fill="#0C3060"/>
+  <rect x="16" y="12" width="14" height="3" rx="1.5" fill="#EAF2FB"/>
+  <rect x="16" y="19" width="14" height="3" rx="1.5" fill="#EAF2FB"/>
+  <rect x="16" y="26" width="9" height="3" rx="1.5" fill="#0CB4D8"/>
+  <circle cx="37" cy="37" r="8.5" fill="#0CB4D8" stroke="#FFFFFF" stroke-width="2.5"/>
+  <path d="M37 33v4.2l3 2" stroke="#0C3060" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
