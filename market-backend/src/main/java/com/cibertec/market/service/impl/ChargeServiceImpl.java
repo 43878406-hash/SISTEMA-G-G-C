@@ -3,6 +3,7 @@ package com.cibertec.market.service.impl;
 import com.cibertec.market.dto.ChargeRequestDTO;
 import com.cibertec.market.dto.ChargeResponseDTO;
 import com.cibertec.market.exception.BusinessException;
+import com.cibertec.market.exception.ResourceNotFoundException;
 import com.cibertec.market.model.Charge;
 import com.cibertec.market.repository.ChargeRepository;
 import com.cibertec.market.repository.DebtRepository;
@@ -27,26 +28,28 @@ public class ChargeServiceImpl implements ChargeService {
 
     public ChargeResponseDTO save(ChargeRequestDTO chargeRequestDTO) {
         if (chargeRepository.existsByName(chargeRequestDTO.getName())) {
-            throw new RuntimeException("El nombre fue registrado anteriormente");
+            throw new BusinessException("El nombre fue registrado anteriormente");
         }
         Charge charge = Charge.builder()
                 .name(chargeRequestDTO.getName())
                 .description(chargeRequestDTO.getDescription())
+                .amount(chargeRequestDTO.getAmount())
                 .build();
         return convertToResponseDTO(chargeRepository.save(charge));
     }
 
     public ChargeResponseDTO update(Long id, ChargeRequestDTO chargeRequestDTO) {
         if (!chargeRepository.existsById(id)) {
-            throw new RuntimeException("El cargo no existe");
+            throw new ResourceNotFoundException("El cargo no existe");
         }
         if (chargeRepository.existsByNameAndIdNot(chargeRequestDTO.getName(), id)) {
-            throw new RuntimeException("El nombre ya está registrado");
+            throw new BusinessException("El nombre ya está registrado");
         }
         Charge charge = Charge.builder()
                 .id(id)
                 .name(chargeRequestDTO.getName())
                 .description(chargeRequestDTO.getDescription())
+                .amount(chargeRequestDTO.getAmount())
                 .build();
         return convertToResponseDTO(chargeRepository.save(charge));
     }
@@ -72,6 +75,7 @@ public class ChargeServiceImpl implements ChargeService {
                 .id(charge.getId())
                 .name(charge.getName())
                 .description(charge.getDescription())
+                .amount(charge.getAmount())
                 .build();
     }
 }

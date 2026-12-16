@@ -1,12 +1,16 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { BehaviorSubject, catchError, Observable, of, switchMap, take, tap } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
+import { BehaviorSubject, catchError, Observable, of, switchMap, take } from 'rxjs';
 import { DebtsService } from '../../services/debts.service';
 import { ChargeService } from '../../services/charge.service';
 import { CommonModule } from '@angular/common';
 import Swal from 'sweetalert2';
+import { swal } from '../shared/util/SwalService';
 import { PaymentService } from '../../services/payment.service';
 import { MonthLabel } from '../shared/enum/Meses';
+import { StallService } from '../../services/stall.service';
+import { AccountService } from '../../services/account.service';
+import { PuestoDto } from '../shared/models/PuestoDto';
 
 @Component({
   selector: 'app-debts',
@@ -20,46 +24,53 @@ export class Debts implements OnInit {
   private debtService = inject(DebtsService);
   private chargeService = inject(ChargeService);
   private paymentService = inject(PaymentService);
+  private stallService = inject(StallService);
+  private accountService = inject(AccountService);
+  private route = inject(ActivatedRoute);
   private router = inject(Router);
+
   MonthMonthLabel = MonthLabel;
-  puesto: any;
+  puesto: PuestoDto | null = null;
   account: any;
+  stallId!: number;
 
   private refresh$ = new BehaviorSubject<void>(undefined);
 
   debts$!: Observable<any[]>;
-  charges$!: Observable<any[]>;
 
   ngOnInit(): void {
-    this.account = history.state.account;
-    this.puesto = history.state.puesto;
-
-    if (!this.puesto || !this.account) {
+    const id = Number(this.route.snapshot.paramMap.get('stallId'));
+    if (!id) {
       this.router.navigate(['/dashboard']);
       return;
     }
 
-    console.log(this.account);
-    console.log(this.puesto);
-    
-    this.loadCharges();
+    this.stallId = id;
+    this.loadPuesto();
+    this.loadAccount();
     this.loadDebts();
+  }
+
+  loadPuesto() {
+    this.stallService.getById(this.stallId).pipe(
+      catchError(() => {
+        this.router.navigate(['/dashboard']);
+        return of(null);
+      })
+    ).subscribe(p => this.puesto = p);
+  }
+
+  loadAccount() {
+    this.accountService.getAccount(this.stallId).pipe(
+      catchError(() => of(null))
+    ).subscribe(account => this.account = account);
   }
 
   loadDebts() {
     this.debts$ = this.refresh$.pipe(
-      switchMap(() => this.debtService.getDebtsByStall(this.puesto.id)),
+      switchMap(() => this.debtService.getDebtsByStall(this.stallId)),
       catchError(err => {
-        console.log(err);
-        return of([]);
-      })
-    );
-  }
-
-  loadCharges() {
-    this.charges$ = this.chargeService.getAll().pipe(
-      catchError(err => {
-        console.log(err);
+        console.error(err);
         return of([]);
       })
     );
@@ -69,144 +80,180 @@ export class Debts implements OnInit {
     this.refresh$.next();
   }
 
-  back() {
-    this.router.navigate(['/puesto'], {
-      state: {
-        puesto: this.puesto
+  payDebt(debt: any) {
+    if (!this.account?.id) {
+      swal.fire('Error', 'No se encontró la cuenta del puesto', 'error');
+      return;
+    }
+
+    swal.fire({
+      title: '¿Confirmar pago?',
+      text: `Se pagará S/ ${debt.amount}`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, pagar',
+      cancelButtonText: 'Cancelar'
+    }).then(result => {
+      if (result.isConfirmed) {
+        const request = {
+          debtId: debt.id,
+          accountId: this.account.id,
+          description: `Pago de ${debt.chargeName}`
+        };
+
+        this.paymentService.create(request).subscribe({
+          next: () => {
+            swal.fire('Pagado', 'La deuda fue pagada correctamente', 'success');
+            this.reload();
+          },
+          error: (err: any) => {
+            const message = err.error?.message || 'No se pudo realizar el pago';
+            swal.fire('Error', message, 'error');
+          }
+        });
       }
     });
   }
 
+  payAllDebts() {
+    swal.fire({
+      title: '¿Pagar todas las deudas?',
+      text: 'Se pagarán todas las deudas pendientes del puesto usando el saldo de la cuenta.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, pagar todo',
+      cancelButtonText: 'Cancelar'
+    }).then(result => {
+      if (!result.isConfirmed) return;
+
+      this.paymentService.payAllByStall(this.stallId).subscribe({
+        next: () => {
+          swal.fire('Pagado', 'Todas las deudas pendientes fueron pagadas', 'success');
+          this.reload();
+        },
+        error: (err: any) => {
+          const message = err.error?.message || err.error || 'No se pudo realizar el pago';
+          swal.fire('Error', message, 'error');
+        }
+      });
+    });
+  }
+
   createDebt() {
+    const currentYear = new Date().getFullYear();
+    this.chargeService.getAll().pipe(take(1)).subscribe(charges => {
 
-    this.charges$.pipe(take(1)).subscribe(charges => {
-
-      const currentYear = new Date().getFullYear();
-
-      Swal.fire({
-        title: 'Registrar deuda',
+      swal.fire({
+        title: 'Nueva deuda',
         html: `
-        <select id="charge" class="swal2-input">
-          ${charges.map(c =>
+        <div class="debt-modal">
+          <div class="debt-field">
+            <label class="debt-label">Cargo</label>
+            <select id="charge" class="debt-input">
+              <option value="">Seleccione un cargo</option>
+              ${charges.map((c: any) =>
           `<option value="${c.id}">${c.name}</option>`
         ).join('')}
-        </select>
+            </select>
+          </div>
 
-        <input id="year" type="number" class="swal2-input" placeholder="Año">
-        <input id="month" type="number" class="swal2-input" placeholder="Mes (1-12)">
-        <input id="amount" type="number" class="swal2-input" placeholder="Monto">
+          <div class="debt-field">
+            <label class="debt-label">Año</label>
+            <input id="year" type="number" class="debt-input" value="${currentYear}" min="${currentYear}">
+          </div>
+
+          <div class="debt-field">
+            <label class="debt-label">Mes</label>
+            <select id="month" class="debt-input">
+              <option value="">Seleccione mes</option>
+              ${Object.entries(this.MonthMonthLabel)
+            .map(([key, label]) => `<option value="${key}">${label}</option>`)
+            .join('')}
+            </select>
+          </div>
+
+          <div class="debt-field">
+            <label class="debt-label">Monto (S/)</label>
+            <input id="amount" type="number" class="debt-input" placeholder="0.00">
+          </div>
+        </div>
       `,
+        confirmButtonText: 'Registrar',
         showCancelButton: true,
-        confirmButtonText: 'Guardar',
+        focusConfirm: false,
+        didOpen: () => {
+          const select = document.getElementById('charge') as HTMLSelectElement | null;
+          const amountInput = document.getElementById('amount') as HTMLInputElement | null;
+          select?.addEventListener('change', () => {
+            const cargo = charges.find((c: any) => String(c.id) === select.value);
+            if (amountInput && cargo && cargo.amount != null) {
+              amountInput.value = String(cargo.amount);
+            }
+          });
+        },
 
         preConfirm: () => {
-
           const chargeId = (document.getElementById('charge') as HTMLSelectElement).value;
           const year = Number((document.getElementById('year') as HTMLInputElement).value);
-          const month = Number((document.getElementById('month') as HTMLInputElement).value);
+          const month = Number((document.getElementById('month') as HTMLSelectElement).value);
           const amount = Number((document.getElementById('amount') as HTMLInputElement).value);
 
-          const error = this.validateDebtForm({
-            chargeId,
-            year,
-            month,
-            amount
-          });
-
-          if (error) {
-            Swal.showValidationMessage(error);
+          if (!chargeId) {
+            Swal.showValidationMessage('Debe seleccionar un cargo');
             return;
           }
 
-          return {
-            chargeId: Number(chargeId),
-            year,
-            month,
-            amount
-          };
+          if (!year) {
+            Swal.showValidationMessage('Debe ingresar un año');
+            return;
+          }
+
+          if (year < currentYear) {
+            Swal.showValidationMessage(`El año no puede ser menor a ${currentYear}`);
+            return;
+          }
+
+          if (!month) {
+            Swal.showValidationMessage('Debe seleccionar un mes');
+            return;
+          }
+
+          if (month < 1 || month > 12) {
+            Swal.showValidationMessage('Mes inválido');
+            return;
+          }
+
+          if (!amount || amount <= 0) {
+            Swal.showValidationMessage('El monto debe ser mayor a 0');
+            return;
+          }
+
+          return { chargeId, year, month, amount };
         }
+
       }).then(result => {
+        if (result.isConfirmed) {
+          const debt = {
+            ...result.value,
+            stallId: this.stallId
+          };
 
-        if (!result.isConfirmed) return;
-
-        const payload = {
-          stallId: this.puesto.id,
-          chargeId: result.value.chargeId,
-          year: result.value.year,
-          month: result.value.month,
-          amount: result.value.amount,
-        };
-
-        this.debtService.createDebt(payload).pipe(
-          tap(() => {
-            this.reload();
-            Swal.fire('Éxito', 'Deuda registrada', 'success');
-          }),
-          catchError(err => {
-            Swal.fire('Error', err.error?.message || 'No se pudo registrar', 'error');
-            return of(null);
-          })
-        ).subscribe();
+          this.debtService.createDebt(debt).subscribe({
+            next: () => {
+              swal.fire('Registrado', 'Deuda creada correctamente', 'success');
+              this.reload();
+            },
+            error: (err: any) => {
+              const message = err.error?.message || 'No se pudo registrar la deuda';
+              swal.fire('Error', message, 'error');
+            }
+          });
+        }
       });
-
     });
   }
 
-  private validateDebtForm(data: {
-    chargeId: string;
-    year: number;
-    month: number;
-    amount: number;
-  }): string | null {
-
-    const currentYear = new Date().getFullYear();
-
-    if (!data.chargeId || !data.year || !data.month || !data.amount) {
-      return 'Todos los campos son obligatorios';
-    }
-
-    if (data.year < currentYear) {
-      return `El año no puede ser menor a ${currentYear}`;
-    }
-
-    if (data.month < 1 || data.month > 12) {
-      return 'El mes debe estar entre 1 y 12';
-    }
-
-    if (data.amount <= 0) {
-      return 'El monto debe ser mayor a 0';
-    }
-
-    return null;
-  }
-
-  payDebt(debt: any) {
-    Swal.fire({
-      title: '¿Pagar deuda?',
-      text: `Se registrará el pago por S/ ${debt.amount}`,
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'Sí, pagar'
-    }).then(result => {
-
-      if (!result.isConfirmed) return;
-
-      const payload = {
-        debtId: debt.id,
-        accountId: this.account.id,
-        description: `Pago - ${debt.chargeName}`
-      };
-
-      this.paymentService.create(payload).pipe(
-        tap(() => {
-          this.reload();
-          Swal.fire('Pagado', 'La deuda fue cancelada', 'success');
-        }),
-        catchError(err => {
-          Swal.fire('Error', err.error?.message || 'No se pudo pagar', 'error');
-          return of(null);
-        })
-      ).subscribe();
-    });
+  back() {
+    this.router.navigate(['/puesto', this.stallId]);
   }
 }

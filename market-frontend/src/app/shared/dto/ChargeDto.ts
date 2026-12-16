@@ -2,7 +2,7 @@ export interface ChargeResponseDTO {
     id: number;
     name: string;
     description: string;
-    amount: number;
+    amount: number | null;
 }
 
 export interface ChargeRequestDTO {
