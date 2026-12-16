@@ -5,12 +5,10 @@ import com.cibertec.market.dto.TransferResponseDTO;
 import com.cibertec.market.service.TransferService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -24,8 +22,11 @@ public class TransferController {
     }
 
     @PostMapping
-    public ResponseEntity<Map<String, String>> create(@RequestBody @Valid TransferRequestDTO transferRequestDTO) {
-        String message = transferService.save(transferRequestDTO);
-        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("message", message));
+    public ResponseEntity<String> create(@RequestBody @Valid TransferRequestDTO transferRequestDTO) {
+        try {
+            return ResponseEntity.ok(transferService.save(transferRequestDTO));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }

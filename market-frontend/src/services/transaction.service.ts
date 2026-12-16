@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { environment } from '../environments/environment';
+import { environment } from '../environments/environment.development';
 import { Observable, tap } from 'rxjs';
 import { TransactionDto } from '../app/shared/dto/TransactionDto';
 import { TransactionRequestDto } from '../app/shared/dto/TransactionRequestDto';
@@ -22,7 +22,7 @@ export class TransactionService {
 
   createTransaction(data: TransactionRequestDto): Observable<void> {
     return this.http.post<void>(`${this.API_URL}`, data).pipe(
-      tap(() => console.log('TransacciÃ³n creada'))
+      tap(() => console.log('Transacción creada'))
     );
   }
 }

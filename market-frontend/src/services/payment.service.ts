@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { environment } from '../environments/environment';
+import { environment } from '../environments/environment.development';
 import { Observable, tap } from 'rxjs';
 import { PaymentRequestDto } from '../app/shared/dto/PaymentRequestDto';
 
@@ -17,9 +17,5 @@ export class PaymentService {
         console.log('Transacciones: ', data);
       })
     );
-  }
-
-  payAllByStall(stallId: number): Observable<any[]> {
-    return this.http.post<any[]>(`${this.API_URL}/por-puesto/${stallId}`, {});
   }
 }

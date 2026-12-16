@@ -22,11 +22,6 @@ public class StallController {
         return ResponseEntity.ok(stallService.getAll());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<StallResponseDTO> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(stallService.getById(id));
-    }
-
     @PostMapping
     public ResponseEntity<?> create(@RequestBody @Valid StallRequestDTO stallRequestDTO) {
         return ResponseEntity.status(201).body(stallService.save(stallRequestDTO));
@@ -34,7 +29,7 @@ public class StallController {
 
     @PutMapping("/{id}")
     public ResponseEntity<?> edit(@PathVariable Long id, @RequestBody @Valid StallRequestDTO stallRequestDTO) {
-        return ResponseEntity.ok(stallService.update(id, stallRequestDTO));
+        return ResponseEntity.status(201).body(stallService.update(id, stallRequestDTO));
     }
 
     @DeleteMapping("/{id}")

@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
-  <title>Morosos</title>
-  <circle cx="23" cy="13" r="6.5" fill="#0C3060"/>
-  <path d="M9 41c0-9.5 6-14.5 14-14.5S37 31.5 37 41H9Z" fill="#0C549C"/>
-  <circle cx="38" cy="35" r="8" fill="#0CB4D8" stroke="#FFFFFF" stroke-width="2.5"/>
-  <rect x="37" y="31.2" width="2.2" height="4.8" rx="1.1" fill="#FFFFFF"/>
-  <circle cx="38.1" cy="38.6" r="1.4" fill="#FFFFFF"/>
-</svg>

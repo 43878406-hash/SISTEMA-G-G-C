@@ -31,7 +31,7 @@ public class ChargeController {
         if (!chargeService.existID(id)) {
             return ResponseEntity.badRequest().build();
         }
-        return ResponseEntity.ok(chargeService.update(id, chargeRequestDTO));
+        return ResponseEntity.status(201).body(chargeService.update(id, chargeRequestDTO));
     }
 
     @DeleteMapping("/{id}")

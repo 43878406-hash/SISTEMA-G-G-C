@@ -1,98 +1,58 @@
-<div class="mk-page">
+<div class="container mt-4">
 
-  <header class="mk-page-header">
-    <div class="mk-page-header__text">
-      <h1 class="mk-page-title">Cargos</h1>
-      <p class="mk-page-subtitle">Catálogo de cargos del mercado.</p>
-    </div>
-    <div class="mk-toolbar mk-toolbar--end">
-      <button class="mk-btn mk-btn--primary" type="button" (click)="createCharge()">
-        <i class="bi bi-plus-lg" aria-hidden="true"></i>
-        Nuevo cargo
-      </button>
-    </div>
-  </header>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Cargos</h3>
 
-  @let charges = charges$ | async;
-
-  <section class="mk-panel cg-panel" aria-labelledby="cargos-title">
-    <div class="mk-panel__header">
-      <h2 id="cargos-title" class="mk-panel__title">Cargos registrados</h2>
-      @if (charges) {
-      <span class="mk-badge mk-badge--plain">
-        <span class="mk-visually-hidden">cargos registrados:</span>{{ charges.length }}
-      </span>
-      }
+        <button class="btn btn-success" (click)="createCharge()">
+            + Crear
+        </button>
     </div>
 
-    <div class="mk-panel__body mk-panel__body--flush">
+    @let charges = charges$ | async;
 
-      @if (charges === null || charges === undefined) {
-      <div class="cg-loading" role="status" aria-label="Cargando cargos">
-        <span class="mk-visually-hidden">Cargando cargos…</span>
-        <div class="mk-skeleton cg-skel"></div>
-        <div class="mk-skeleton cg-skel"></div>
-        <div class="mk-skeleton cg-skel"></div>
-      </div>
-      }
+    @if (charges === null || charges === undefined) {
+    <div class="text-center mt-4">
+        <div class="spinner-border text-primary"></div>
+        <p>Cargando cargos...</p>
+    </div>
+    }
 
-      @else {
+    @else {
+    @if (charges.length === 0) {
+    <div class="alert alert-info mt-3">
+        No hay cargos.
+    </div>
+    }
 
-      @if (charges.length === 0) {
-      <div class="mk-empty">
-        <p class="mk-empty__title">Sin cargos registrados</p>
-        <p class="mk-empty__text">No hay cargos.</p>
-        <div class="mk-empty__actions">
-          <button class="mk-btn mk-btn--primary" type="button" (click)="createCharge()">
-            <i class="bi bi-plus-lg" aria-hidden="true"></i>
-            Nuevo cargo
-          </button>
-        </div>
-      </div>
-      }
+    @else {
+    <table class="table table-striped mt-3 shadow-sm">
 
-      @else {
-      <div class="mk-table-wrap">
-        <table class="mk-table mk-table--stack">
-          <caption class="mk-visually-hidden">Listado de cargos</caption>
-          <thead>
+        <thead class="table-dark">
             <tr>
-              <th scope="col">Nombre</th>
-              <th scope="col">Descripción</th>
-              <th scope="col" class="mk-num">Tarifa</th>
-              <th scope="col" class="cg-actions-head">Acciones</th>
+                <th>Name</th>
+                <th>Descripción</th>
+                <th>Acciones</th>
             </tr>
-          </thead>
-          <tbody>
+        </thead>
+        <tbody>
             @for (c of charges; track c.id) {
             <tr>
-              <td data-label="Nombre" class="mk-table__primary">{{ c.name }}</td>
-              <td data-label="Descripción">{{ c.description }}</td>
-              <td data-label="Tarifa" class="mk-num cg-amount">
-                @if (c.amount != null) {
-                S/ {{ c.amount | number:'1.2-2' }}
-                } @else {
-                <span class="mk-table__muted">—</span>
-                }
-              </td>
-              <td data-label="Acciones">
-                <span class="cg-actions">
-                  <button class="mk-icon-btn" type="button" (click)="editCharge(c)" aria-label="Editar cargo {{ c.name }}">
-                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                  </button>
-                  <button class="mk-icon-btn mk-icon-btn--danger" type="button" (click)="deleteCharge(c)" aria-label="Eliminar cargo {{ c.name }}">
-                    <i class="bi bi-trash" aria-hidden="true"></i>
-                  </button>
-                </span>
-              </td>
+                <td>{{ c.name }}</td>
+                <td>{{ c.description }}</td>
+                <td class="text-center">
+                    <button class="btn btn-warning btn-sm me-1" (click)="editCharge(c)">
+                        <i class="bi bi-pencil-square"></i>
+                    </button>
+
+                    <button class="btn btn-danger btn-sm" (click)="deleteCharge(c.id)">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
             </tr>
             }
-          </tbody>
-        </table>
-      </div>
-      }
-      }
-    </div>
-  </section>
+        </tbody>
 
+    </table>
+    }
+    }
 </div>

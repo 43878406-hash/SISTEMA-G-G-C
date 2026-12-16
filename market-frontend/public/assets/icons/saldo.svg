@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
-  <title>Saldo total</title>
-  <rect x="13" y="7" width="20" height="9" rx="3" fill="#0CB4D8"/>
-  <rect x="7" y="15" width="34" height="25" rx="5" fill="#0C549C"/>
-  <rect x="28" y="23" width="15" height="12" rx="4" fill="#0C3060"/>
-  <circle cx="34.5" cy="29" r="2" fill="#FFFFFF"/>
-</svg>

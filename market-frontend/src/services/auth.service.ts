@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { environment } from '../environments/environment';
+import { environment } from '../environments/environment.development';
 import { LoginDto } from '../app/shared/dto/loginDto';
 import { Router } from '@angular/router';
 import { jwtDecode } from 'jwt-decode';

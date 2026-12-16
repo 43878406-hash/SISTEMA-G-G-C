@@ -15,8 +15,6 @@ import java.time.LocalDate;
 public class TransferResponseDTO {
     private Long id;
     private Long stallId;
-    private String stallName;
-    private String ownerName;
     private BigDecimal amount;
     private LocalDate date;
     private String ownerDni;
